@@ -4,6 +4,7 @@ import { refresh } from "next/cache"
 
 import { api, ApiError } from "@/lib/api"
 import { readNumber, readString } from "@/lib/form-data"
+import { isId } from "@/lib/is-id"
 import type { WorkoutSet } from "@/lib/types"
 
 export type AddSetState = {
@@ -101,8 +102,4 @@ export async function deleteSet(
 
     refresh()
     return { done: true }
-}
-
-function isId(value: number) {
-    return Number.isInteger(value) && value > 0
 }

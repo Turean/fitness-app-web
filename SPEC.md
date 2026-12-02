@@ -48,7 +48,7 @@ The screens map onto what actually happens in a gym:
 | `/sessions` | Yes | Every session, newest first, in the same cards as the home page, with a *Home* back link. Reached from *Show all*. |
 | `/sessions/new` | Yes | **Start a session.** PUSH, PULL or LEGS as three large choices and a *Start session* button. It creates the session only — exercises are added from the session page — and lands on that session's page. |
 | `/sessions/[id]` | Yes | **Built: view, edit, delete.** One session in full: type, the date written out, the note, a count of exercises and sets, then every exercise with its muscle group and a table of its sets — set number, reps, weight. Reached by tapping any session card; *All sessions* goes back. An *＋ Add exercise* button under the list opens the library for this session, `/exercises?session=[id]`. An *Edit* button beside the heading opens an *Edit session* dialog: the type as the same three large choices as *Start a session*, the note, *Save*, and *Delete session*, which asks *Delete this PUSH session?* and says how many exercises and sets go with it. Deleting lands on `/`. The date can't be edited — the API doesn't accept it. |
-| `/sessions/[id]/exercises/[weId]` | Yes | **The logging screen. Built: logging, editing and deleting sets.** The exercise name and muscle group, then large *Reps* and *Weight (kg)* fields and an *Add set N* button, then the sets so far. After each set the fields keep its reps and weight, so a repeated set is one tap. Each set is a row you tap to open an *Edit set N* dialog with its reps and weight, *Save*, and *Delete set*, which asks *Delete set N?* before deleting. Adding an exercise to a session lands here, and each exercise card on the session page opens it. A back link returns to the session, and *Next exercise* under the sets opens the library for the session. Still to add: *Swap exercise*, *Remove from session*. |
+| `/sessions/[id]/exercises/[weId]` | Yes | **The logging screen. Built: logging, editing and deleting sets, removing the exercise.** The exercise name and muscle group, then large *Reps* and *Weight (kg)* fields and an *Add set N* button, then the sets so far. After each set the fields keep its reps and weight, so a repeated set is one tap. Each set is a row you tap to open an *Edit set N* dialog with its reps and weight, *Save*, and *Delete set*, which asks *Delete set N?* before deleting. Adding an exercise to a session lands here, and each exercise card on the session page opens it. A back link returns to the session, and *Next exercise* under the sets opens the library for the session. Below a divider at the bottom, *Remove this exercise from session* asks *Remove BENCH PRESS?*, says how many sets go with it and that the exercise stays in the library, then lands on the session page. Still to add: *Swap exercise*. |
 | `/exercises` | Yes | **The exercise library. Built: view and add.** Every exercise the user has created, grouped by muscle group in alphabetical order, each group with its count, plus a total like "6 exercises · 4 muscle groups". A *＋ New exercise* button opens a name field and a muscle-group picker; *Add to library* creates it and keeps the form open for the next one. An empty library shows the form open from the start. Reached from the link at the bottom of the home page; a back link returns home. **With `?session=[id]`** it is how exercises get into a session: the back link returns to that session, every row is a button that adds that exercise and lands on its logging screen, rows already in the session say *In session* and open their logging screen instead, and the form's button becomes *Add to library and session*. A non-numeric `session` is ignored; a session that doesn't exist, or isn't yours, is a 404. Still to add: rename, change muscle group, delete. |
 
 Signed-in pages share a layout with a header showing the user's name (from `GET /verify`) and a *Log out* button.
@@ -262,7 +262,7 @@ function readNumber(form: FormData, field: string): number | undefined {
 
 **Form field ids come from `useId()`.** With Cache Components, navigating away from a page keeps it mounted but hidden, so it keeps its state if you come back. After going from `/login` to `/register`, both forms are in the document at once. Hard-coded ids like `id="username"` would then appear twice, and a label's `htmlFor` targets the first match in the document, which can be the hidden form's input. Each form calls `useId()` and prefixes its ids with it, so they never collide.
 
-**Destructive actions confirm.** Deleting a set swaps the edit dialog's content for a *Delete set N?* step showing the set's reps and weight, with *Keep it* and *Delete*, rather than stacking a second dialog on the first. Deleting a session works the same way from the *Edit session* dialog, and its confirm step says how many exercises and sets go with it, since the API cascades. Deleting an exercise will follow the same pattern.
+**Destructive actions confirm.** Deleting a set swaps the edit dialog's content for a *Delete set N?* step showing the set's reps and weight, with *Keep it* and *Delete*, rather than stacking a second dialog on the first. Deleting a session works the same way from the *Edit session* dialog, and its confirm step says how many exercises and sets go with it, since the API cascades. Removing an exercise from a session confirms the same way, from its own dialog on the logging screen. Deleting an exercise from the library will follow the same pattern.
 
 **Cache Components is on, so session reads stream.** `create-next-app` 16.4 turned on `cacheComponents` and `partialPrefetching` in `next.config.ts`, and the app is written for them. A page renders a static shell — layout, header frame, headings — that appears instantly, and anything that calls the API (which reads the `token` cookie) sits inside a `<Suspense>` boundary with a skeleton fallback and streams in. Reading cookies outside a boundary is a **build error**, not just slower. Two rules follow:
 
@@ -304,6 +304,7 @@ app/
             page.tsx         # the logging screen
             add-set-form.tsx # Client Component: reps, weight, Add set
             editable-sets.tsx # Client Component: set rows, edit and delete dialog
+            remove-exercise.tsx # Client Component: Remove from session and its confirm
     exercises/
       page.tsx               # the library; with ?session=, adds to that session
       new-exercise-form.tsx  # Client Component: name, muscle group
@@ -311,7 +312,7 @@ app/
   actions/                   # Server Actions, one file per resource
     auth.ts                  # login, register, logout
     sessions.ts              # createSession, updateSession, deleteSession
-    workoutExercises.ts      # addExercise — an existing exercise to a session
+    workoutExercises.ts      # addExercise, removeExercise
     sets.ts                  # addSet, updateSet, deleteSet
     exercises.ts             # createExercise — to the library, and optionally a session
   signout/route.ts           # deletes the cookie, then redirects to /login
@@ -330,6 +331,7 @@ lib/
   exercise-groups.ts         # groups and sorts a library by muscle group
   utils.ts                   # cn(), generated by shadcn
   form-data.ts               # readNumber and readString for Server Actions
+  is-id.ts                   # isId: checks an id from the browser before it goes into an API path
   use-submit-guard.ts        # double-tap guard for forms
   format.ts                  # weight and date formatting
 proxy.ts                     # optimistic auth redirects
@@ -395,13 +397,13 @@ npm run dev    # http://localhost:3000
 - `proxy.ts` — redirects signed-out requests to `/login` before anything renders, and signed-in ones away from the auth pages
 - `lib/user.ts` — `getCurrentUser()`, shared by the header and the welcome line
 - `/sessions/new` — choose the type; lands on the new session's page
-- The logging screen, `/sessions/[id]/exercises/[weId]` — log sets one at a time; the fields keep the last set's reps and weight; tap a set to edit or delete it
+- The logging screen, `/sessions/[id]/exercises/[weId]` — log sets one at a time; the fields keep the last set's reps and weight; tap a set to edit or delete it; remove the exercise from the session
 - `/exercises` — the exercise library, grouped by muscle group, linked from the bottom of the home page; add exercises to it
 - `/exercises?session=[id]` — add exercises to a session, existing or new, from the session page or with *Next exercise*
 
 ## Not Yet Built
 
-- On the logging screen — swap the exercise, remove it from the session
+- On the logging screen — swap the exercise
 - On `/exercises` — renaming and deleting exercises
 - `error.tsx` — a friendly error page with a retry button
 - Optimistic set logging with `useOptimistic`, so a set appears the instant it's tapped rather than after the round trip

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 
 import { api, ApiError } from "@/lib/api"
 import { readString } from "@/lib/form-data"
+import { isId } from "@/lib/is-id"
 import type { WorkoutExercise } from "@/lib/types"
 
 export type AddExerciseState = {
@@ -19,10 +20,10 @@ export async function addExercise(
 ): Promise<AddExerciseState> {
     const exerciseId = Number(readString(formData, "exerciseId"))
 
-    if (!Number.isInteger(sessionId) || sessionId <= 0) {
+    if (!isId(sessionId)) {
         return { error: "session not found" }
     }
-    if (!Number.isInteger(exerciseId) || exerciseId <= 0) {
+    if (!isId(exerciseId)) {
         return { error: "Choose an exercise." }
     }
 
@@ -41,4 +42,27 @@ export async function addExercise(
     }
 
     redirect(`/sessions/${sessionId}/exercises/${workoutExercise.id}`)
+}
+
+export async function removeExercise(
+    sessionId: number,
+    workoutExerciseId: number,
+): Promise<{ error?: string }> {
+    if (!isId(sessionId) || !isId(workoutExerciseId)) {
+        return { error: "exercise not found" }
+    }
+
+    try {
+        await api<WorkoutExercise>(
+            `/sessions/${sessionId}/workoutExercises/${workoutExerciseId}`,
+            { method: "DELETE" },
+        )
+    } catch (e) {
+        if (e instanceof ApiError) {
+            return { error: e.message }
+        }
+        throw e
+    }
+
+    redirect(`/sessions/${sessionId}`)
 }

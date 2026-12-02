@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 
 import { api, ApiError } from "@/lib/api"
 import { readString } from "@/lib/form-data"
+import { isId } from "@/lib/is-id"
 import { isMuscleGroup } from "@/lib/muscle-groups"
 import type { Exercise, WorkoutExercise } from "@/lib/types"
 
@@ -27,7 +28,7 @@ export async function createExercise(
     }
     const fail = (error: string) => ({ error, values })
 
-    if (sessionId !== null && (!Number.isInteger(sessionId) || sessionId <= 0)) {
+    if (sessionId !== null && !isId(sessionId)) {
         return fail("session not found")
     }
     if (values.name === "") {

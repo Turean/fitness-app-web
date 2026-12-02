@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 
 import { AddSetForm } from "./add-set-form"
 import { EditableSets } from "./editable-sets"
+import { RemoveExerciseButton } from "./remove-exercise"
 
 export const metadata: Metadata = {
     title: "Log sets",
@@ -83,6 +84,15 @@ async function LogSets({ params }: Pick<Props, "params">) {
                 <Plus />
                 Next exercise
             </Link>
+
+            <div className="mt-6 border-t pt-4">
+                <RemoveExerciseButton
+                    sessionId={session.id}
+                    workoutExerciseId={entry.id}
+                    exerciseName={entry.exercise.name}
+                    setCount={sets.length}
+                />
+            </div>
         </>
     )
 }

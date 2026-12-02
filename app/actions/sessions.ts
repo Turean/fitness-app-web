@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 
 import { api, ApiError } from "@/lib/api"
 import { readString } from "@/lib/form-data"
+import { isId } from "@/lib/is-id"
 import { isSessionType } from "@/lib/session-types"
 import type { Session } from "@/lib/types"
 
@@ -98,8 +99,4 @@ export async function deleteSession(sessionId: number): Promise<{ error?: string
     }
 
     redirect("/")
-}
-
-function isId(value: number) {
-    return Number.isInteger(value) && value > 0
 }
