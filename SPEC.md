@@ -207,7 +207,8 @@ This is an **optimistic** check — it only looks for the cookie's presence, so 
 | `401` | Sent to `/signout`, which deletes the cookie, then to `/login`. Except with `auth: false`, where it's an `ApiError` like a `400` |
 | `404` on a read (`GET`) | Next.js `notFound()` — the page's 404 screen, since the thing the page shows doesn't exist |
 | `404` on a write | An `ApiError` with the API's `msg`, shown inline — e.g. "exercise not found" from the exercise picker is a form error, not a missing page |
-| `500` or network failure | The nearest `error.tsx` boundary, with a retry button. **Not built yet** — until it is, the user gets Next.js's default error page, e.g. when the API isn't running |
+| API unreachable | `lib/api.ts` turns `fetch`'s rejection into an `ApiError` (status `503`, *Can't reach the server…*). In a form that's an inline error like a `400`, and what was typed stays; on a page load it reaches `error.tsx` |
+| `500`, or any other thrown error while a page renders | The nearest `error.tsx`: *Couldn't load this page*, *Try again* and *Go home* — see *Errors keep you in the app* |
 
 **The API is the source of truth for validation.** Forms use native HTML constraints for instant feedback — `required`, `min="1"` and `step="1"` on reps, `min="0"` and `step="any"` on weight — but nothing is re-implemented in JavaScript. Whatever the API rejects comes back as a `400` with a `msg`, and `useActionState` puts that message under the form. A rule only has to be written once.
 
@@ -262,6 +263,14 @@ function readNumber(form: FormData, field: string): number | undefined {
 
 **Form field ids come from `useId()`.** With Cache Components, navigating away from a page keeps it mounted but hidden, so it keeps its state if you come back. After going from `/login` to `/register`, both forms are in the document at once. Hard-coded ids like `id="username"` would then appear twice, and a label's `htmlFor` targets the first match in the document, which can be the hidden form's input. Each form calls `useId()` and prefixes its ids with it, so they never collide.
 
+**Errors keep you in the app.** A dropped connection is the likeliest failure mid-workout, so every layer has a way back:
+
+- `app/(signed-in)/error.tsx` sits inside the signed-in layout, so when a page fails the header stays and the retry screen fills the page.
+- `app/error.tsx` catches what that can't: the auth pages and the signed-in layout itself.
+- Both render `components/error-screen.tsx`. Its *Try again* calls the boundary's `retry()`, which in Next 16 re-fetches the page from the server — not `reset()`, which re-renders without fetching and would fail the same way. The button spins while the retry runs.
+- The header's name sits in its own boundary, `user-name-boundary.tsx`, made with `catchError` from `next/error`. Without it, a failed `GET /verify` would throw in the layout, past `(signed-in)/error.tsx`, and blank the whole app. With it, the name is simply missing until the next navigation, and *Log out* still works.
+- Messages from server errors are hidden in production, so the screen doesn't show `error.message` — it gives the one explanation that's usually right.
+
 **Destructive actions confirm.** Deleting a set swaps the edit dialog's content for a *Delete set N?* step showing the set's reps and weight, with *Keep it* and *Delete*, rather than stacking a second dialog on the first. Deleting a session works the same way from the *Edit session* dialog, and its confirm step says how many exercises and sets go with it, since the API cascades. Removing an exercise from a session confirms the same way, from its own dialog on the logging screen. Deleting an exercise from the library will follow the same pattern.
 
 **Cache Components is on, so session reads stream.** `create-next-app` 16.4 turned on `cacheComponents` and `partialPrefetching` in `next.config.ts`, and the app is written for them. A page renders a static shell — layout, header frame, headings — that appears instantly, and anything that calls the API (which reads the `token` cookie) sits inside a `<Suspense>` boundary with a skeleton fallback and streams in. Reading cookies outside a boundary is a **build error**, not just slower. Two rules follow:
@@ -290,6 +299,8 @@ app/
     register-form.tsx
   (signed-in)/               # route group: shares the header layout, adds nothing to the URL
     layout.tsx               # header with user name and Log out
+    error.tsx                # retry screen under the header
+    user-name-boundary.tsx   # catchError: a failed name lookup hides the name, nothing else
     page.tsx                 # the home page, served at /
     sessions/
       page.tsx               # every session
@@ -316,10 +327,12 @@ app/
     sets.ts                  # addSet, updateSet, deleteSet
     exercises.ts             # createExercise — to the library, and optionally a session
   signout/route.ts           # deletes the cookie, then redirects to /login
+  error.tsx                  # retry screen for the auth pages and the signed-in layout
 components/
   session-list.tsx           # session cards, shared by / and /sessions
   session-type-choice.tsx    # PUSH, PULL, LEGS radios, shared by start and edit
   exercise-group.tsx         # a muscle group's heading and list, shared by both library modes
+  error-screen.tsx           # Couldn't load this page, Try again, Go home
   set-table.tsx              # a read-only table of sets, on the session page
   ui/                        # shadcn/ui components — generated, owned by this repo
 lib/
@@ -394,6 +407,7 @@ npm run dev    # http://localhost:3000
 - `/sessions` — every session, reached from *Show all*
 - `/sessions/[id]` — one session in full, with every exercise and its sets; opened by tapping any session card; *Edit* changes the type and note or deletes the session
 - `lib/format.ts` — `formatWeight` (`7.5 kg`, **BW**) and the date formats
+- `error.tsx` — a retry screen when the API can't be reached, inline errors in forms, and a header that survives a failed name lookup
 - `proxy.ts` — redirects signed-out requests to `/login` before anything renders, and signed-in ones away from the auth pages
 - `lib/user.ts` — `getCurrentUser()`, shared by the header and the welcome line
 - `/sessions/new` — choose the type; lands on the new session's page
@@ -405,7 +419,6 @@ npm run dev    # http://localhost:3000
 
 - On the logging screen — swap the exercise
 - On `/exercises` — renaming and deleting exercises
-- `error.tsx` — a friendly error page with a retry button
 - Optimistic set logging with `useOptimistic`, so a set appears the instant it's tapped rather than after the round trip
 - Offline logging — gyms are often basements with no signal; sets would queue locally and sync later
 - Streak and attendance views, once the API supports them

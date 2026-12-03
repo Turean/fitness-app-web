@@ -40,12 +40,20 @@ export async function api<T>(
         headers["Authorization"] = `Bearer ${token}`
     }
 
-    const res = await fetch(`${baseUrl}${path}`, {
-        method,
-        headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
-        cache: "no-store",
-    })
+    let res: Response
+
+    // fetch rejects only when the API can't be reached at all. As an
+    // ApiError, a form shows it inline and keeps what was typed.
+    try {
+        res = await fetch(`${baseUrl}${path}`, {
+            method,
+            headers,
+            body: body === undefined ? undefined : JSON.stringify(body),
+            cache: "no-store",
+        })
+    } catch {
+        throw new ApiError(503, "Can’t reach the server. Check your connection and try again.")
+    }
 
     // Cookies can't be deleted while a page renders, so a route handler does it.
     if (res.status === 401 && auth) {
@@ -56,7 +64,8 @@ export async function api<T>(
         notFound()
     }
 
-    const data = await res.json()
+    // A proxy or a crashed server can answer with HTML instead of JSON.
+    const data = await res.json().catch(() => ({}))
 
     if (!res.ok) {
         throw new ApiError(res.status, data.msg ?? "something went wrong")

@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getCurrentUser } from "@/lib/user"
 
+import { UserNameBoundary } from "./user-name-boundary"
+
 export default function SignedInLayout({
     children,
 }: {
@@ -13,10 +15,12 @@ export default function SignedInLayout({
     return (
         <div className="min-h-dvh">
             <header className="flex items-center justify-between border-b px-4 py-2">
-                <Suspense fallback={<Skeleton className="h-5 w-24" />}>
-                    <UserName />
-                </Suspense>
-                <form action={logout}>
+                <UserNameBoundary>
+                    <Suspense fallback={<Skeleton className="h-5 w-24" />}>
+                        <UserName />
+                    </Suspense>
+                </UserNameBoundary>
+                <form action={logout} className="ml-auto">
                     <Button type="submit" variant="ghost" className="h-11">
                         Log out
                     </Button>
