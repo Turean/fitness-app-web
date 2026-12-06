@@ -7,7 +7,8 @@ import { Suspense } from "react"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
-import type { SessionDetail } from "@/lib/types"
+import { formatShortDate, formatWeight } from "@/lib/format"
+import type { PreviousResponse, SessionDetail, WorkoutSet } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 import { AddSetForm } from "./add-set-form"
@@ -36,7 +37,10 @@ async function LogSets({ params }: Pick<Props, "params">) {
         notFound()
     }
 
-    const session = await api<SessionDetail>(`/sessions/${id}`)
+    const [session, { previous }] = await Promise.all([
+        api<SessionDetail>(`/sessions/${id}`),
+        api<PreviousResponse>(`/workoutExercises/${weId}/previous`),
+    ])
     const entry = session.workoutExercises.find((we) => we.id === Number(weId))
 
     if (!entry) {
@@ -45,6 +49,8 @@ async function LogSets({ params }: Pick<Props, "params">) {
 
     const sets = entry.sets
     const lastSet = sets.at(-1)
+    // Today's last set if there is one; otherwise how last time started.
+    const startFrom = lastSet ?? previous?.sets[0]
 
     return (
         <>
@@ -61,10 +67,12 @@ async function LogSets({ params }: Pick<Props, "params">) {
             </h1>
             <p className="mt-1 mb-6 text-muted-foreground">{entry.exercise.muscleGroup}</p>
 
+            {previous && <LastTime date={previous.session.date} sets={previous.sets} />}
+
             <AddSetForm
                 workoutExerciseId={entry.id}
                 nextSetNumber={(lastSet?.setNumber ?? 0) + 1}
-                lastSet={lastSet && { reps: lastSet.reps, weight: lastSet.weight }}
+                startFrom={startFrom && { reps: startFrom.reps, weight: startFrom.weight }}
             />
 
             <section className="mt-8">
@@ -94,6 +102,23 @@ async function LogSets({ params }: Pick<Props, "params">) {
                 />
             </div>
         </>
+    )
+}
+
+function LastTime({ date, sets }: { date: string; sets: WorkoutSet[] }) {
+    return (
+        <section className="mb-6 rounded-lg bg-muted px-4 py-3">
+            <h2 className="text-sm text-muted-foreground">
+                Last time · {formatShortDate(date)}
+            </h2>
+            <ol className="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-medium tabular-nums">
+                {sets.map((set) => (
+                    <li key={set.id}>
+                        {set.reps} × {formatWeight(set.weight)}
+                    </li>
+                ))}
+            </ol>
+        </section>
     )
 }
 

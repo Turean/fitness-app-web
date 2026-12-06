@@ -50,3 +50,13 @@ export type WorkoutSet = {
     weight: number
     workoutExerciseId: number
 }
+
+// GET /workoutExercises/:id/previous — null the first time an exercise is done.
+export type PreviousResponse = {
+    previous:
+        | (WorkoutExercise & {
+              session: Pick<Session, "id" | "date" | "sessionType">
+              sets: WorkoutSet[]
+          })
+        | null
+}

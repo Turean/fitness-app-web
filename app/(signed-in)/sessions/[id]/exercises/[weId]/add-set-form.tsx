@@ -13,11 +13,11 @@ type FormState = AddSetState & { attempt?: number }
 export function AddSetForm({
     workoutExerciseId,
     nextSetNumber,
-    lastSet,
+    startFrom,
 }: {
     workoutExerciseId: number
     nextSetNumber: number
-    lastSet?: { reps: number; weight: number }
+    startFrom?: { reps: number; weight: number }
 }) {
     const [state, formAction, pending] = useActionState<FormState, FormData>(
         async (prev, formData) => {
@@ -28,16 +28,16 @@ export function AddSetForm({
     )
     const guard = useSubmitGuard(pending)
 
-    // After a set is logged, start from it — most sets repeat the last one.
+    // Start from the set the page suggests — most sets repeat the last one.
     // After an error, keep what was typed.
     const defaults = state.error
         ? state.values
-        : lastSet && { reps: String(lastSet.reps), weight: String(lastSet.weight) }
+        : startFrom && { reps: String(startFrom.reps), weight: String(startFrom.weight) }
 
     return (
         <form action={formAction} onSubmit={guard} className="flex flex-col gap-3">
             <Fields
-                key={`${nextSetNumber}-${lastSet?.reps}-${lastSet?.weight}-${state.attempt ?? 0}`}
+                key={`${nextSetNumber}-${startFrom?.reps}-${startFrom?.weight}-${state.attempt ?? 0}`}
                 defaults={defaults}
             />
 
