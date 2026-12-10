@@ -20,7 +20,7 @@ export function ErrorScreen({ error, retry }: { error: unknown; retry: () => voi
         <div className="flex flex-col items-center gap-4 py-12 text-center">
             <WifiOff className="size-10 text-muted-foreground" />
             <div className="flex flex-col gap-1">
-                <h1 className="text-xl font-semibold tracking-tight">Couldn’t load this page</h1>
+                <h1 className="text-xl font-semibold">Couldn’t load this page</h1>
                 <p className="text-muted-foreground">
                     Check your connection. If it’s fine, the server may be down for a moment.
                 </p>

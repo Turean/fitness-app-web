@@ -50,7 +50,7 @@ async function Library({ searchParams }: Pick<Props, "searchParams">) {
                 {session ? `${session.sessionType} session` : "Home"}
             </Link>
 
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">Exercise library</h1>
+            <h1 className="mt-1 text-2xl font-semibold">Exercise library</h1>
             <p className="mt-1 mb-6 text-muted-foreground">
                 {session
                     ? `Tap an exercise to add it to your ${session.sessionType} session.`

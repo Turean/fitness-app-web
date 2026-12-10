@@ -20,7 +20,7 @@ export default function SessionsPage() {
                 Home
             </Link>
 
-            <h1 className="mt-1 mb-4 text-2xl font-semibold tracking-tight">
+            <h1 className="mt-1 mb-4 text-2xl font-semibold">
                 All sessions
             </h1>
 

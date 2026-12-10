@@ -37,7 +37,7 @@ export async function SessionList({
                         >
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline justify-between gap-2">
-                                    <span className="font-semibold">{session.sessionType}</span>
+                                    <span className="heading-caps text-lg font-semibold">{session.sessionType}</span>
                                     <span className="text-sm text-muted-foreground">
                                         {formatShortDate(session.date)}
                                     </span>

@@ -71,7 +71,7 @@ async function Welcome() {
 
     return (
         <div className="pt-4">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-2xl font-semibold">
                 Welcome, {user.name}
             </h1>
             <p className="mt-1 text-muted-foreground">Ready to train?</p>

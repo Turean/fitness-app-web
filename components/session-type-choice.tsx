@@ -23,7 +23,7 @@ export function SessionTypeChoice({
                             defaultChecked={defaultValue === type}
                             className="peer sr-only"
                         />
-                        <span className="flex h-16 cursor-pointer items-center justify-center rounded-lg border text-base font-semibold transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50">
+                        <span className="flex h-16 cursor-pointer items-center justify-center rounded-lg border heading-caps text-base font-semibold transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50">
                             {type}
                         </span>
                     </label>

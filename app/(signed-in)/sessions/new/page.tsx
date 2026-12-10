@@ -19,7 +19,7 @@ export default function NewSessionPage() {
                 Home
             </Link>
 
-            <h1 className="mt-1 mb-6 text-2xl font-semibold tracking-tight">
+            <h1 className="mt-1 mb-6 text-2xl font-semibold">
                 Start a session
             </h1>
 
