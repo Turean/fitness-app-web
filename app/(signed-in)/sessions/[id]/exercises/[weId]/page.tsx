@@ -62,7 +62,7 @@ async function LogSets({ params }: Pick<Props, "params">) {
                 {session.sessionType} session
             </Link>
 
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+            <h1 className="mt-1 text-2xl font-semibold">
                 {entry.exercise.name}
             </h1>
             <p className="mt-1 mb-6 text-muted-foreground">{entry.exercise.muscleGroup}</p>

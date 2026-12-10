@@ -53,7 +53,7 @@ async function Session({ params }: Pick<PageProps<"/sessions/[id]">, "params">) 
         <>
             <div className="mt-1 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <h1 className="text-2xl font-semibold tracking-tight">
+                    <h1 className="text-2xl font-semibold">
                         {session.sessionType}
                     </h1>
                     <p className="mt-1 text-muted-foreground">{formatLongDate(session.date)}</p>
