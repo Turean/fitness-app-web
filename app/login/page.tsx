@@ -9,6 +9,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
+import { Logo } from "@/components/logo"
 
 import { LoginForm } from "./login-form"
 
@@ -21,7 +22,9 @@ export default function LoginPage() {
         <main className="flex min-h-dvh items-center justify-center p-4">
             <Card className="w-full max-w-sm">
                 <CardHeader>
-                    <CardTitle className="text-xl">REzurge</CardTitle>
+                    <CardTitle className="text-2xl">
+                        <Logo />
+                    </CardTitle>
                     <CardDescription>Sign in to log your workout.</CardDescription>
                 </CardHeader>
                 <CardContent>

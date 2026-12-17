@@ -47,7 +47,7 @@ export function NewExerciseForm({
         <form
             action={formAction}
             onSubmit={guard}
-            className="flex flex-col gap-4 rounded-lg border p-4"
+            className="flex flex-col gap-4 system-panel p-4"
         >
             <h2 className="font-semibold">New exercise</h2>
 

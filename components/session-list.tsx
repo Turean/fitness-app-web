@@ -33,7 +33,7 @@ export async function SessionList({
                     <li key={session.id}>
                         <Link
                             href={`/sessions/${session.id}`}
-                            className="flex items-center gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/50 active:bg-muted"
+                            className="flex items-center gap-3 system-panel p-4 transition-colors hover:bg-muted active:bg-muted"
                         >
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline justify-between gap-2">
@@ -62,7 +62,7 @@ export function SessionListSkeleton({ count = 3 }: { count?: number }) {
     return (
         <ul className="flex flex-col gap-2">
             {Array.from({ length: count }, (_, i) => (
-                <li key={i} className="flex flex-col gap-2 rounded-lg border p-4">
+                <li key={i} className="flex flex-col gap-2 system-panel p-4">
                     <Skeleton className="h-5 w-1/3" />
                     <Skeleton className="h-4 w-1/4" />
                 </li>

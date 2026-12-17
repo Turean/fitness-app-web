@@ -1,6 +1,7 @@
 "use client"
 
-import { useActionState, useId } from "react"
+import { Check } from "lucide-react"
+import { useActionState, useEffect, useId, useState } from "react"
 
 import { addSet, type AddSetState } from "@/app/actions/sets"
 import { Button } from "@/components/ui/button"
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
-type FormState = AddSetState & { attempt?: number }
+type FormState = AddSetState & { attempt?: number; completed?: number }
 
 export function AddSetForm({
     workoutExerciseId,
@@ -22,7 +23,9 @@ export function AddSetForm({
     const [state, formAction, pending] = useActionState<FormState, FormData>(
         async (prev, formData) => {
             const result = await addSet(workoutExerciseId, prev, formData)
-            return { ...result, attempt: (prev.attempt ?? 0) + 1 }
+
+            const completed = result.error ? undefined : nextSetNumber
+            return { ...result, attempt: (prev.attempt ?? 0) + 1, completed }
         },
         {},
     )
@@ -32,10 +35,16 @@ export function AddSetForm({
     // After an error, keep what was typed.
     const defaults = state.error
         ? state.values
-        : startFrom && { reps: String(startFrom.reps), weight: String(startFrom.weight) }
+        : startFrom && {
+              reps: String(startFrom.reps),
+              weight: String(startFrom.weight),
+          }
 
     return (
-        <form action={formAction} onSubmit={guard} className="flex flex-col gap-3">
+        <form
+            action={formAction}
+            onSubmit={guard}
+            className="flex flex-col gap-3">
             <Fields
                 key={`${nextSetNumber}-${startFrom?.reps}-${startFrom?.weight}-${state.attempt ?? 0}`}
                 defaults={defaults}
@@ -47,9 +56,23 @@ export function AddSetForm({
                 </p>
             )}
 
-            <Button type="submit" disabled={pending} className="h-14 w-full text-base">
+            <Button
+                type="submit"
+                disabled={pending}
+                className="h-14 w-full text-base">
                 {pending ? "Adding…" : `Add set ${nextSetNumber}`}
             </Button>
+
+            <div
+                role="status"
+                className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center px-4">
+                {state.completed !== undefined && (
+                    <SetComplete
+                        key={state.attempt}
+                        setNumber={state.completed}
+                    />
+                )}
+            </div>
         </form>
     )
 }
@@ -89,5 +112,25 @@ function Fields({ defaults }: { defaults?: { reps: string; weight: string } }) {
                 />
             </div>
         </div>
+    )
+}
+
+const NOTICE_MS = 2500
+
+function SetComplete({ setNumber }: { setNumber: number }) {
+    const [visible, setVisible] = useState(true)
+
+    useEffect(() => {
+        const timer = setTimeout(() => setVisible(false), NOTICE_MS)
+        return () => clearTimeout(timer)
+    }, [])
+
+    if (!visible) return null
+
+    return (
+        <p className="system-panel flex items-center gap-2 px-4 py-3 heading-caps text-base font-bold animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none">
+            <Check className="size-5 text-primary" aria-hidden />
+            Set {setNumber} complete
+        </p>
     )
 }
