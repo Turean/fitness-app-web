@@ -107,8 +107,8 @@ async function LogSets({ params }: Pick<Props, "params">) {
 
 function LastTime({ date, sets }: { date: string; sets: WorkoutSet[] }) {
     return (
-        <section className="mb-6 rounded-lg bg-muted px-4 py-3">
-            <h2 className="text-sm text-muted-foreground">
+        <section className="mb-6 rounded-md border border-reward/40 bg-reward/10 px-4 py-3">
+            <h2 className="text-sm font-semibold text-reward">
                 Last time · {formatShortDate(date)}
             </h2>
             <ol className="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-medium tabular-nums">
