@@ -15,7 +15,7 @@ export function ExerciseGroup({
                 {muscleGroup}
                 <span className="tabular-nums">{count}</span>
             </h2>
-            <ul className="divide-y rounded-lg border">{children}</ul>
+            <ul className="divide-y system-panel">{children}</ul>
         </section>
     )
 }

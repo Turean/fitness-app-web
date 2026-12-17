@@ -50,25 +50,25 @@
 
 :root {
     color-scheme: dark;
-    --background: #070B14;
-    --foreground: #E2E8F0;
-    --card: #0D1526;
-    --card-foreground: #E2E8F0;
-    --popover: #0D1526;
-    --popover-foreground: #E2E8F0;
-    --primary: #38BDF8;
-    --primary-foreground: #04121F;
-    --secondary: #131C30;
-    --secondary-foreground: #E2E8F0;
-    --muted: #131C30;
-    --muted-foreground: #8494AD;
-    --accent: #131C30;
-    --accent-foreground: #E2E8F0;
-    --destructive: #F43F5E;
+    --background: #070b14;
+    --foreground: #e2e8f0;
+    --card: #0d1526;
+    --card-foreground: #e2e8f0;
+    --popover: #0d1526;
+    --popover-foreground: #e2e8f0;
+    --primary: #38bdf8;
+    --primary-foreground: #04121f;
+    --secondary: #131c30;
+    --secondary-foreground: #e2e8f0;
+    --muted: #131c30;
+    --muted-foreground: #8494ad;
+    --accent: #131c30;
+    --accent-foreground: #e2e8f0;
+    --destructive: #f43f5e;
     --border: rgb(56 189 248 / 25%);
     --input: rgb(56 189 248 / 35%);
-    --ring: #38BDF8;
-    --reward: #A78BFA;
+    --ring: #38bdf8;
+    --reward: #a78bfa;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -125,19 +125,61 @@
     letter-spacing: 0.08em;
 }
 
+@utility system-panel {
+    position: relative;
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid rgb(56 189 248 / 35%);
+    border-radius: 6px;
+    box-shadow: 0 0 18px rgb(56 189 248 / 12%);
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border: 0 solid var(--primary);
+        pointer-events: none;
+    }
+
+    &::before {
+        top: -1px;
+        left: -1px;
+        border-top-width: 2px;
+        border-left-width: 2px;
+        border-top-left-radius: 6px;
+    }
+
+    &::after {
+        bottom: -1px;
+        right: -1px;
+        border-bottom-width: 2px;
+        border-right-width: 2px;
+        border-bottom-right-radius: 6px;
+    }
+}
+
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply min-h-dvh bg-background text-foreground;
-    background-image: radial-gradient(120% 60% at 50% 0%, #0F1E3A 0%, #070B14 60%);
-    background-repeat: no-repeat;
+    body {
+        @apply min-h-dvh bg-background text-foreground;
+        background-image: radial-gradient(
+            120% 60% at 50% 0%,
+            #0f1e3a 0%,
+            #070b14 60%
+        );
+        background-repeat: no-repeat;
     }
-  html {
-    @apply font-sans;
+    html {
+        @apply font-sans;
     }
-  h1, h2, h3, legend {
-    @apply heading-caps;
+    h1,
+    h2,
+    h3,
+    legend {
+        @apply heading-caps;
     }
 }

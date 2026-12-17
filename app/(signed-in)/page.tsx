@@ -53,7 +53,7 @@ export default function HomePage() {
 
             <Link
                 href="/exercises"
-                className="mt-8 flex items-center gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/50 active:bg-muted"
+                className="mt-8 flex items-center gap-3 system-panel p-4 transition-colors hover:bg-muted active:bg-muted"
             >
                 <Dumbbell className="size-5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
