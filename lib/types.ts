@@ -23,6 +23,7 @@ export type Session = {
     sessionType: string
     note: string | null
     date: string
+    endedAt: string | null
     userId: number
 }
 
