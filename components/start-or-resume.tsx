@@ -3,15 +3,12 @@ import Link from "next/link"
 
 import { SystemPanel } from "@/components/system-panel"
 import { buttonVariants } from "@/components/ui/button"
-import { api } from "@/lib/api"
+import { getActiveSession } from "@/lib/active-session"
 import { formatShortDate } from "@/lib/format"
-import type { SessionSummary } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export async function StartOrResume() {
-    // A reopened session can be older than the newest one, so check them all.
-    const sessions = await api<SessionSummary[]>("/sessions")
-    const active = sessions.find((session) => session.endedAt === null)
+    const active = await getActiveSession()
 
     if (!active) {
         return (

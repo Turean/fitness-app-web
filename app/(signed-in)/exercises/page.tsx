@@ -1,9 +1,8 @@
-import { ChevronLeft } from "lucide-react"
 import type { Metadata } from "next"
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
+import { BackLink } from "@/components/back-link"
 import { ExerciseGroup } from "@/components/exercise-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
@@ -47,13 +46,9 @@ async function Library({ searchParams }: Pick<Props, "searchParams">) {
 
     return (
         <>
-            <Link
-                href={session ? `/sessions/${session.id}` : "/"}
-                className="-ml-2 inline-flex h-11 items-center gap-0.5 px-2 text-sm text-muted-foreground"
-            >
-                <ChevronLeft className="size-4" />
-                {session ? `${session.sessionType} session` : "Home"}
-            </Link>
+            {session && (
+                <BackLink href={`/sessions/${session.id}`}>{session.sessionType} session</BackLink>
+            )}
 
             <h1 className="mt-1 text-2xl font-semibold">Exercise library</h1>
             <p className="mt-1 mb-6 text-muted-foreground">
