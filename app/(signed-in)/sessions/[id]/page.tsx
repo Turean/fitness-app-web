@@ -15,6 +15,7 @@ import type { SessionDetail } from "@/lib/types"
 import { EditSessionButton } from "./edit-session"
 import { EndSessionButton } from "./end-session"
 import { ReopenSessionButton } from "./reopen-session"
+import { SessionSummary } from "./session-summary"
 
 export const metadata: Metadata = {
     title: "Session",
@@ -78,11 +79,15 @@ async function Session({ params }: Pick<PageProps<"/sessions/[id]">, "params">) 
                 </p>
             )}
 
-            <p className="mt-6 mb-3 text-sm font-medium text-muted-foreground">
-                {exercises.length} {exercises.length === 1 ? "exercise" : "exercises"}
-                {" · "}
-                {setCount} {setCount === 1 ? "set" : "sets"}
-            </p>
+            {active ? (
+                <p className="mt-6 mb-3 text-sm font-medium text-muted-foreground">
+                    {exercises.length} {exercises.length === 1 ? "exercise" : "exercises"}
+                    {" · "}
+                    {setCount} {setCount === 1 ? "set" : "sets"}
+                </p>
+            ) : (
+                <SessionSummary session={session} />
+            )}
 
             {exercises.length === 0 ? (
                 <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">

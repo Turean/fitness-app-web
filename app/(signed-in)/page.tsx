@@ -1,16 +1,16 @@
-import { ChevronRight, Dumbbell, Plus } from "lucide-react"
+import { ChevronRight, Dumbbell } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
 
 import { SessionList, SessionListSkeleton } from "@/components/session-list"
+import { StartOrResume } from "@/components/start-or-resume"
+import { Stat } from "@/components/stat"
 import { SystemPanel } from "@/components/system-panel"
-import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
 import type { Exercise, SessionSummary } from "@/lib/types"
 import { getCurrentUser } from "@/lib/user"
-import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
     title: "Home",
@@ -25,12 +25,11 @@ export default function HomePage() {
                 <PlayerPanel />
             </Suspense>
 
-            <Link
-                href="/sessions/new"
-                className={cn(buttonVariants(), "mt-6 h-14 w-full text-base")}>
-                <Plus />
-                Start a session
-            </Link>
+            <div className="mt-6">
+                <Suspense fallback={<Skeleton className="h-14 w-full" />}>
+                    <StartOrResume />
+                </Suspense>
+            </div>
 
             <section className="mt-8">
                 <div className="mb-1 flex items-center justify-between">
@@ -95,19 +94,6 @@ async function PlayerPanel() {
                 <Stat label="Exercises" value={exercises.length} />
             </dl>
         </SystemPanel>
-    )
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-    return (
-        <div className="flex flex-col">
-            <dt className="heading-caps text-xs font-semibold text-muted-foreground">
-                {label}
-            </dt>
-            <dd className="heading-caps text-3xl font-bold text-primary tabular-nums">
-                {value}
-            </dd>
-        </div>
     )
 }
 

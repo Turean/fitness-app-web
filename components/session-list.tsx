@@ -44,6 +44,12 @@ export async function SessionList({
                                 </div>
                                 <p className="mt-1 text-sm text-muted-foreground">
                                     {count} {count === 1 ? "exercise" : "exercises"}
+                                    {" · "}
+                                    {session.endedAt === null ? (
+                                        <span className="font-semibold text-primary">Active</span>
+                                    ) : (
+                                        "Finished"
+                                    )}
                                 </p>
                                 {session.note && (
                                     <p className="mt-2 truncate text-sm">{session.note}</p>
