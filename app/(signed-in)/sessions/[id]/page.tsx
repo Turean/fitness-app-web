@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils"
 import type { SessionDetail } from "@/lib/types"
 
 import { EditSessionButton } from "./edit-session"
+import { EndSessionButton } from "./end-session"
+import { ReopenSessionButton } from "./reopen-session"
+import { SessionSummary } from "./session-summary"
 
 export const metadata: Metadata = {
     title: "Session",
@@ -46,6 +49,7 @@ async function Session({ params }: Pick<PageProps<"/sessions/[id]">, "params">) 
     }
 
     const session = await api<SessionDetail>(`/sessions/${id}`)
+    const active = session.endedAt === null
     const exercises = session.workoutExercises
     const setCount = exercises.reduce((sum, we) => sum + we.sets.length, 0)
 
@@ -75,56 +79,99 @@ async function Session({ params }: Pick<PageProps<"/sessions/[id]">, "params">) 
                 </p>
             )}
 
-            <p className="mt-6 mb-3 text-sm font-medium text-muted-foreground">
-                {exercises.length} {exercises.length === 1 ? "exercise" : "exercises"}
-                {" · "}
-                {setCount} {setCount === 1 ? "set" : "sets"}
-            </p>
+            {active ? (
+                <p className="mt-6 mb-3 text-sm font-medium text-muted-foreground">
+                    {exercises.length} {exercises.length === 1 ? "exercise" : "exercises"}
+                    {" · "}
+                    {setCount} {setCount === 1 ? "set" : "sets"}
+                </p>
+            ) : (
+                <SessionSummary session={session} />
+            )}
 
             {exercises.length === 0 ? (
                 <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-                    No exercises yet. Add your first one below.
+                    {active ? "No exercises yet. Add your first one below." : "No exercises."}
                 </p>
             ) : (
                 <ul className="flex flex-col gap-3">
                     {exercises.map((we) => (
                         <li key={we.id}>
-                            <Link
-                                href={`/sessions/${session.id}/exercises/${we.id}`}
-                                className="block system-panel p-4 transition-colors hover:bg-muted active:bg-muted"
-                            >
-                                <div className="flex items-center justify-between gap-2">
-                                    <div className="min-w-0">
-                                        <h2 className="font-semibold">{we.exercise.name}</h2>
-                                        <p className="text-sm text-muted-foreground">
-                                            {we.exercise.muscleGroup}
-                                        </p>
-                                    </div>
-                                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                            {active ? (
+                                <Link
+                                    href={`/sessions/${session.id}/exercises/${we.id}`}
+                                    className="block system-panel p-4 transition-colors hover:bg-muted active:bg-muted"
+                                >
+                                    <ExerciseEntry entry={we} active />
+                                </Link>
+                            ) : (
+                                <div className="system-panel p-4">
+                                    <ExerciseEntry entry={we} active={false} />
                                 </div>
-
-                                {we.sets.length === 0 ? (
-                                    <p className="mt-3 text-sm text-muted-foreground">
-                                        No sets logged. Tap to log one.
-                                    </p>
-                                ) : (
-                                    <div className="mt-3">
-                                        <SetTable sets={we.sets} />
-                                    </div>
-                                )}
-                            </Link>
+                            )}
                         </li>
                     ))}
                 </ul>
             )}
 
-            <Link
-                href={`/exercises?session=${session.id}`}
-                className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-14 w-full text-base")}
-            >
-                <Plus />
-                Add exercise
-            </Link>
+            {active ? (
+                <>
+                    <Link
+                        href={`/exercises?session=${session.id}`}
+                        className={cn(
+                            buttonVariants({ variant: "outline" }),
+                            "mt-4 h-14 w-full text-base",
+                        )}
+                    >
+                        <Plus />
+                        Add exercise
+                    </Link>
+                    <div className="mt-6 border-t pt-6">
+                        <EndSessionButton
+                            sessionId={session.id}
+                            sessionType={session.sessionType}
+                            exercises={exercises.map((we) => ({
+                                name: we.exercise.name,
+                                setCount: we.sets.length,
+                            }))}
+                        />
+                    </div>
+                </>
+            ) : (
+                <div className="mt-6 border-t pt-6">
+                    <ReopenSessionButton sessionId={session.id} />
+                </div>
+            )}
+        </>
+    )
+}
+
+function ExerciseEntry({
+    entry,
+    active,
+}: {
+    entry: SessionDetail["workoutExercises"][number]
+    active: boolean
+}) {
+    return (
+        <>
+            <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                    <h2 className="font-semibold">{entry.exercise.name}</h2>
+                    <p className="text-sm text-muted-foreground">{entry.exercise.muscleGroup}</p>
+                </div>
+                {active && <ChevronRight className="size-4 shrink-0 text-muted-foreground" />}
+            </div>
+
+            {entry.sets.length === 0 ? (
+                <p className="mt-3 text-sm text-muted-foreground">
+                    {active ? "No sets logged. Tap to log one." : "No sets logged."}
+                </p>
+            ) : (
+                <div className="mt-3">
+                    <SetTable sets={entry.sets} />
+                </div>
+            )}
         </>
     )
 }

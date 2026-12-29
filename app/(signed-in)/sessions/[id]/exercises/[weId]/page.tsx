@@ -1,7 +1,7 @@
 import { ChevronLeft, Plus } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -41,6 +41,11 @@ async function LogSets({ params }: Pick<Props, "params">) {
         api<SessionDetail>(`/sessions/${id}`),
         api<PreviousResponse>(`/workoutExercises/${weId}/previous`),
     ])
+    // A finished session is read-only, and its own page shows every set.
+    if (session.endedAt !== null) {
+        redirect(`/sessions/${session.id}`)
+    }
+
     const entry = session.workoutExercises.find((we) => we.id === Number(weId))
 
     if (!entry) {

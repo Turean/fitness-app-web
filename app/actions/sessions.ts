@@ -100,3 +100,41 @@ export async function deleteSession(sessionId: number): Promise<{ error?: string
 
     redirect("/")
 }
+
+export async function endSession(
+    sessionId: number,
+): Promise<{ error?: string; done?: boolean }> {
+    if (!isId(sessionId)) {
+        return { error: "session not found" }
+    }
+
+    try {
+        await api<Session>(`/sessions/${sessionId}/end`, { method: "POST" })
+    } catch (e) {
+        if (e instanceof ApiError) {
+            return { error: e.message }
+        }
+        throw e
+    }
+
+    refresh()
+    return { done: true }
+}
+
+export async function reopenSession(sessionId: number): Promise<{ error?: string }> {
+    if (!isId(sessionId)) {
+        return { error: "session not found" }
+    }
+
+    try {
+        await api<Session>(`/sessions/${sessionId}/reopen`, { method: "POST" })
+    } catch (e) {
+        if (e instanceof ApiError) {
+            return { error: e.message }
+        }
+        throw e
+    }
+
+    refresh()
+    return {}
+}

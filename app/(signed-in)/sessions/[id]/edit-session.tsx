@@ -3,11 +3,7 @@
 import { Pencil } from "lucide-react"
 import { useActionState, useId, useState } from "react"
 
-import {
-    deleteSession,
-    type EditSessionState,
-    updateSession,
-} from "@/app/actions/sessions"
+import { type EditSessionState, updateSession } from "@/app/actions/sessions"
 import { SessionTypeChoice } from "@/components/session-type-choice"
 import { Button } from "@/components/ui/button"
 import {
@@ -20,6 +16,8 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
+
+import { ConfirmDeleteSession } from "./confirm-delete-session"
 
 type SessionInfo = {
     id: number
@@ -69,50 +67,16 @@ function EditSession({ session, onDone }: { session: SessionInfo; onDone: () => 
         },
         {},
     )
-    // Success redirects, so only an error comes back.
-    const [deleteState, deleteAction, deletePending] = useActionState(
-        () => deleteSession(session.id),
-        {},
-    )
     const editGuard = useSubmitGuard(editPending)
-    const deleteGuard = useSubmitGuard(deletePending)
 
     if (confirming) {
         return (
-            <form action={deleteAction} onSubmit={deleteGuard} className="flex flex-col gap-4">
-                <DialogHeader>
-                    <DialogTitle>Delete this {session.sessionType} session?</DialogTitle>
-                    <DialogDescription>
-                        {describeContents(session.exerciseCount, session.setCount)} This
-                        can’t be undone.
-                    </DialogDescription>
-                </DialogHeader>
-
-                {deleteState.error && (
-                    <p role="alert" className="text-sm text-destructive">
-                        {deleteState.error}
-                    </p>
-                )}
-
-                <div className="grid grid-cols-2 gap-2">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setConfirming(false)}
-                        className="h-12 text-base"
-                    >
-                        Keep it
-                    </Button>
-                    <Button
-                        type="submit"
-                        variant="destructive"
-                        disabled={deletePending}
-                        className="h-12 text-base"
-                    >
-                        {deletePending ? "Deleting…" : "Delete"}
-                    </Button>
-                </div>
-            </form>
+            <ConfirmDeleteSession
+                sessionId={session.id}
+                title={`Delete this ${session.sessionType} session?`}
+                description={`${describeContents(session.exerciseCount, session.setCount)} This can’t be undone.`}
+                onCancel={() => setConfirming(false)}
+            />
         )
     }
 

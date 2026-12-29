@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
 import { ExerciseGroup } from "@/components/exercise-group"
@@ -38,6 +39,10 @@ async function Library({ searchParams }: Pick<Props, "searchParams">) {
         api<Exercise[]>("/exercises"),
         sessionId === null ? null : api<SessionDetail>(`/sessions/${sessionId}`),
     ])
+    if (session && session.endedAt !== null) {
+        redirect(`/sessions/${session.id}`)
+    }
+
     const groups = groupExercises(exercises)
 
     return (
