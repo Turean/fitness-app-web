@@ -1,9 +1,10 @@
-import { ChevronLeft, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 
+import { BackLink } from "@/components/back-link"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
@@ -13,6 +14,7 @@ import { cn } from "@/lib/utils"
 
 import { AddSetForm } from "./add-set-form"
 import { EditableSets } from "./editable-sets"
+import { ExerciseNav } from "./exercise-nav"
 import { RemoveExerciseButton } from "./remove-exercise"
 
 export const metadata: Metadata = {
@@ -46,7 +48,9 @@ async function LogSets({ params }: Pick<Props, "params">) {
         redirect(`/sessions/${session.id}`)
     }
 
-    const entry = session.workoutExercises.find((we) => we.id === Number(weId))
+    const entries = session.workoutExercises
+    const index = entries.findIndex((we) => we.id === Number(weId))
+    const entry = entries[index]
 
     if (!entry) {
         notFound()
@@ -59,18 +63,16 @@ async function LogSets({ params }: Pick<Props, "params">) {
 
     return (
         <>
-            <Link
-                href={`/sessions/${session.id}`}
-                className="-ml-2 inline-flex h-11 items-center gap-0.5 px-2 text-sm text-muted-foreground"
-            >
-                <ChevronLeft className="size-4" />
-                {session.sessionType} session
-            </Link>
+            <BackLink href={`/sessions/${session.id}`}>{session.sessionType} session</BackLink>
 
             <h1 className="mt-1 text-2xl font-semibold">
                 {entry.exercise.name}
             </h1>
-            <p className="mt-1 mb-6 text-muted-foreground">{entry.exercise.muscleGroup}</p>
+            <p className="mt-1 mb-6 text-muted-foreground">
+                {entry.exercise.muscleGroup}
+                {" · "}
+                {index + 1} of {entries.length}
+            </p>
 
             {previous && <LastTime date={previous.session.date} sets={previous.sets} />}
 
@@ -90,12 +92,14 @@ async function LogSets({ params }: Pick<Props, "params">) {
                 )}
             </section>
 
+            <ExerciseNav previous={entries[index - 1]} next={entries[index + 1]} />
+
             <Link
                 href={`/exercises?session=${session.id}`}
-                className={cn(buttonVariants({ variant: "outline" }), "mt-8 h-14 w-full text-base")}
+                className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-14 w-full text-base")}
             >
                 <Plus />
-                Next exercise
+                Add exercise
             </Link>
 
             <div className="mt-6 border-t pt-4">

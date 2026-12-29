@@ -1,8 +1,10 @@
 import Link from "next/link"
+import { Suspense } from "react"
 
-import { logout } from "@/app/actions/auth"
+import { AccountMenu } from "@/components/account-menu"
+import { ActiveSessionBar } from "@/components/active-session-bar"
+import { BottomNav } from "@/components/bottom-nav"
 import { Logo } from "@/components/logo"
-import { Button } from "@/components/ui/button"
 
 export default function SignedInLayout({
     children,
@@ -10,18 +12,22 @@ export default function SignedInLayout({
     children: React.ReactNode
 }) {
     return (
-        <div className="min-h-dvh">
+        <div className="flex min-h-dvh flex-col">
             <header className="flex items-center justify-between border-b px-4 py-2">
                 <Link href="/" className="-ml-1 flex h-11 items-center px-1">
                     <Logo className="text-xl" />
                 </Link>
-                <form action={logout}>
-                    <Button type="submit" variant="ghost" className="h-11">
-                        Log out
-                    </Button>
-                </form>
+                <AccountMenu />
             </header>
-            <main className="mx-auto max-w-lg p-4">{children}</main>
+            <main className="mx-auto w-full max-w-lg flex-1 p-4">{children}</main>
+            <div className="sticky bottom-0 z-20">
+                <Suspense fallback={null}>
+                    <ActiveSessionBar />
+                </Suspense>
+                <Suspense fallback={null}>
+                    <BottomNav />
+                </Suspense>
+            </div>
         </div>
     )
 }

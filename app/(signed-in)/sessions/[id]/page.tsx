@@ -1,9 +1,10 @@
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
+import { ChevronRight, Plus } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
+import { BackLink } from "@/components/back-link"
 import { SetTable } from "@/components/set-table"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -24,13 +25,7 @@ export const metadata: Metadata = {
 export default function SessionPage({ params }: PageProps<"/sessions/[id]">) {
     return (
         <>
-            <Link
-                href="/sessions"
-                className="-ml-2 inline-flex h-11 items-center gap-0.5 px-2 text-sm text-muted-foreground"
-            >
-                <ChevronLeft className="size-4" />
-                All sessions
-            </Link>
+            <BackLink href="/sessions">All sessions</BackLink>
 
             <Suspense fallback={<SessionSkeleton />}>
                 <Session params={params} />

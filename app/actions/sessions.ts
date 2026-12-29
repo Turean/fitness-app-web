@@ -38,6 +38,7 @@ export async function createSession(
         throw e
     }
 
+    refresh()
     redirect(`/sessions/${session.id}`)
 }
 
@@ -98,6 +99,7 @@ export async function deleteSession(sessionId: number): Promise<{ error?: string
         throw e
     }
 
+    refresh()
     redirect("/")
 }
 
