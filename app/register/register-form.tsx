@@ -40,6 +40,7 @@ export function RegisterForm() {
                     autoCorrect="off"
                     spellCheck={false}
                     defaultValue={state.values?.username}
+                    minLength={3}
                     required
                     className="h-11"
                 />
@@ -66,9 +67,14 @@ export function RegisterForm() {
                     name="password"
                     type="password"
                     autoComplete="new-password"
+                    aria-describedby={`${id}-password-hint`}
+                    minLength={8}
                     required
                     className="h-11"
                 />
+                <p id={`${id}-password-hint`} className="text-sm text-muted-foreground">
+                    At least 8 characters.
+                </p>
             </div>
 
             {state.error && (
