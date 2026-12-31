@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
 import { formatShortDate, formatWeight } from "@/lib/format"
+import { isIdParam } from "@/lib/is-id"
 import type { PreviousResponse, SessionDetail, WorkoutSet } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -34,8 +35,7 @@ export default function LogSetsPage({ params }: Props) {
 async function LogSets({ params }: Pick<Props, "params">) {
     const { id, weId } = await params
 
-    // Both ids go into API paths, and fetch resolves "..".
-    if (!/^\d+$/.test(id) || !/^\d+$/.test(weId)) {
+    if (!isIdParam(id) || !isIdParam(weId)) {
         notFound()
     }
 

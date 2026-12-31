@@ -10,8 +10,9 @@ import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
 import { formatLongDate } from "@/lib/format"
-import { cn } from "@/lib/utils"
+import { isIdParam } from "@/lib/is-id"
 import type { SessionDetail } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 import { EditSessionButton } from "./edit-session"
 import { EndSessionButton } from "./end-session"
@@ -37,9 +38,7 @@ export default function SessionPage({ params }: PageProps<"/sessions/[id]">) {
 async function Session({ params }: Pick<PageProps<"/sessions/[id]">, "params">) {
     const { id } = await params
 
-    // The id goes into the API path, and fetch resolves "..", so anything
-    // but digits could reach a different endpoint.
-    if (!/^\d+$/.test(id)) {
+    if (!isIdParam(id)) {
         notFound()
     }
 

@@ -7,6 +7,7 @@ import { ExerciseGroup } from "@/components/exercise-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
 import { groupExercises } from "@/lib/exercise-groups"
+import { isIdParam } from "@/lib/is-id"
 import type { Exercise, SessionDetail } from "@/lib/types"
 
 import { AddToSessionList } from "./add-to-session-list"
@@ -30,9 +31,7 @@ export default function ExercisesPage({ searchParams }: Props) {
 async function Library({ searchParams }: Pick<Props, "searchParams">) {
     const { session: sessionParam } = await searchParams
 
-    // The id goes into an API path, and fetch resolves "..".
-    const sessionId =
-        typeof sessionParam === "string" && /^\d+$/.test(sessionParam) ? sessionParam : null
+    const sessionId = isIdParam(sessionParam) ? sessionParam : null
 
     const [exercises, session] = await Promise.all([
         api<Exercise[]>("/exercises"),
