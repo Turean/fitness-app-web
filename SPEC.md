@@ -29,11 +29,12 @@ No client-side data library (TanStack Query, SWR). Server Components fetch, Serv
 
 The screens map onto what actually happens in a gym:
 
-1. **Arrive** → the home page at `/`, which greets you by name → tap **Start a session** → `/sessions/new`, where you choose PUSH, PULL or LEGS → land on the new, empty session's page. A note can be added afterwards with *Edit* on the session page.
+1. **Arrive** → the home page at `/`, which greets you by name → tap **Start a session** (or **Resume session** if one is still active) → `/sessions/new`, where you choose PUSH, PULL or LEGS → land on the new, empty session's page. A note can be added afterwards with *Edit* on the session page.
 2. **Pick an exercise** → *＋ Add exercise* on the session page → the exercise library, opened for that session → tap an exercise, or create a new one with *＋ New exercise* → land straight on that exercise's logging screen.
 3. **Log a set** → a *Last time* card shows the sets from the last session with this exercise, and the fields start from its first set → enter reps and weight → *Add set*. The form stays on the page and **keeps the last weight and reps filled in**, because most sets repeat them. Repeat.
-4. **Next exercise** → tap *Next exercise* at the bottom of the logging screen → the library again, for the same session → step 3 again. A session holds as many exercises as you do.
+4. **Next exercise** → tap *Add exercise* at the bottom of the logging screen → the library again, for the same session → step 3 again. *Previous* and *Next* links move between exercises already in the session.
 5. **Mistake** → tap a set on the logging screen to fix its reps or weight, or delete it; the sets after it move up a number. Swapping the exercise if the wrong one was picked is still to come.
+6. **Finish** → *End session* on the session page → a summary of duration, total weight, exercises and sets. The session is then read-only until you tap *Reopen session*.
 
 ---
 
@@ -42,16 +43,16 @@ The screens map onto what actually happens in a gym:
 <!-- prettier-ignore -->
 | Path | Auth | Purpose |
 |---|---|---|
-| `/` | Yes | **The home page.** Below the app bar: *Welcome, {name}*, a full-width *Start a session* button that links to `/sessions/new`, then *Recent sessions*: the **five** newest, each with its type, date (with weekday), exercise count and note, and a *Show all* link beside the heading. At the bottom, a link to the *Exercise library*. Signed-out visitors are sent to `/login` by `proxy.ts`. |
+| `/` | Yes | **The home page.** Below the app bar: a panel with *Player identified: {name}* and the total number of sessions and exercises, then a full-width *Start a session* button that links to `/sessions/new` — or, while a session is active, a *Session in progress* card with *Resume session* — then *Recent sessions*: the **five** newest, each with its type, date (with weekday), exercise count, *Active* or *Finished*, and note, and a *Show all* link beside the heading. Signed-out visitors are sent to `/login` by `proxy.ts`. |
 | `/login` | No | Username + password. On success sets the cookie and redirects to `/`. |
 | `/register` | No | Name, username, email, password. On success **signs the user straight in** — the API returns a token on registration — and redirects to `/`. |
-| `/sessions` | Yes | Every session, newest first, in the same cards as the home page, with a *Home* back link. Reached from *Show all*. |
-| `/sessions/new` | Yes | **Start a session.** PUSH, PULL or LEGS as three large choices and a *Start session* button. It creates the session only — exercises are added from the session page — and lands on that session's page. |
-| `/sessions/[id]` | Yes | **Built: view, edit, delete.** One session in full: type, the date written out, the note, a count of exercises and sets, then every exercise with its muscle group and a table of its sets — set number, reps, weight. Reached by tapping any session card; *All sessions* goes back. An *＋ Add exercise* button under the list opens the library for this session, `/exercises?session=[id]`. An *Edit* button beside the heading opens an *Edit session* dialog: the type as the same three large choices as *Start a session*, the note, *Save*, and *Delete session*, which asks *Delete this PUSH session?* and says how many exercises and sets go with it. Deleting lands on `/`. The date can't be edited — the API doesn't accept it. |
-| `/sessions/[id]/exercises/[weId]` | Yes | **The logging screen. Built: logging, editing and deleting sets, removing the exercise, last time.** The exercise name and muscle group, then a *Last time · Sun, Nov 30, 2026* card listing that session's sets as `8 × 60 kg` (absent the first time an exercise is done), then large *Reps* and *Weight (kg)* fields and an *Add set N* button, then the sets so far. After each set the fields keep its reps and weight, so a repeated set is one tap. Each set is a row you tap to open an *Edit set N* dialog with its reps and weight, *Save*, and *Delete set*, which asks *Delete set N?* before deleting. Adding an exercise to a session lands here, and each exercise card on the session page opens it. A back link returns to the session, and *Next exercise* under the sets opens the library for the session. Below a divider at the bottom, *Remove this exercise from session* asks *Remove BENCH PRESS?*, says how many sets go with it and that the exercise stays in the library, then lands on the session page. Still to add: *Swap exercise*. |
-| `/exercises` | Yes | **The exercise library. Built: view and add.** Every exercise the user has created, grouped by muscle group in alphabetical order, each group with its count, plus a total like "6 exercises · 4 muscle groups". A *＋ New exercise* button opens a name field and a muscle-group picker; *Add to library* creates it and keeps the form open for the next one. An empty library shows the form open from the start. Reached from the link at the bottom of the home page; a back link returns home. **With `?session=[id]`** it is how exercises get into a session: the back link returns to that session, every row is a button that adds that exercise and lands on its logging screen, rows already in the session say *In session* and open their logging screen instead, and the form's button becomes *Add to library and session*. A non-numeric `session` is ignored; a session that doesn't exist, or isn't yours, is a 404. Still to add: rename, change muscle group, delete. |
+| `/sessions` | Yes | Every session, newest first, in the same cards as the home page. Reached from the *Sessions* tab or *Show all*. |
+| `/sessions/new` | Yes | **Start a session.** PUSH, PULL or LEGS as three large choices and a *Start session* button. It creates the session only — exercises are added from the session page — and lands on that session's page. If a session is already active, the API's `409` shows as an inline error. |
+| `/sessions/[id]` | Yes | **Built: view, edit, delete, end, reopen.** One session in full: type, the date written out, the note, a count of exercises and sets, then every exercise with its muscle group and a table of its sets — set number, reps, weight. Reached by tapping any session card; *All sessions* goes back. An *＋ Add exercise* button under the list opens the library for this session, `/exercises?session=[id]`. An *Edit* button beside the heading opens an *Edit session* dialog: the type as the same three large choices as *Start a session*, the note, *Save*, and *Delete session*, which asks *Delete this PUSH session?* and says how many exercises and sets go with it. Deleting lands on `/`. The date can't be edited — the API doesn't accept it. *End session* asks first and names any exercise with no sets; a session with no sets at all offers to delete it instead. Once ended, the page shows a *Session complete* summary — duration (left out when unknown or over 6 hours), total weight, exercises, sets — its exercises stop being links, and *Reopen session* replaces the add and end buttons. |
+| `/sessions/[id]/exercises/[weId]` | Yes | **The logging screen. Built: logging, editing and deleting sets, removing the exercise, last time.** The exercise name and muscle group, then a *Last time · Sun, Nov 30, 2026* card listing that session's sets as `8 × 60 kg` (absent the first time an exercise is done), then large *Reps* and *Weight (kg)* fields and an *Add set N* button, then the sets so far. After each set the fields keep its reps and weight, so a repeated set is one tap. Each set is a row you tap to open an *Edit set N* dialog with its reps and weight, *Save*, and *Delete set*, which asks *Delete set N?* before deleting. Adding an exercise to a session lands here, and each exercise card on the session page opens it. A back link returns to the session. Under the sets, *Previous* and *Next* link to the neighbouring exercises, and *Add exercise* opens the library for the session. The bottom tabs are hidden here. An ended session redirects to its own page. Below a divider at the bottom, *Remove this exercise from session* asks *Remove BENCH PRESS?*, says how many sets go with it and that the exercise stays in the library, then lands on the session page. Still to add: *Swap exercise*. |
+| `/exercises` | Yes | **The exercise library. Built: view and add.** Every exercise the user has created, grouped by muscle group in alphabetical order, each group with its count, plus a total like "6 exercises · 4 muscle groups". A *＋ New exercise* button opens a name field and a muscle-group picker; *Add to library* creates it and keeps the form open for the next one. An empty library shows the form open from the start. Reached from the *Exercises* tab. **With `?session=[id]`** it is how exercises get into a session: the back link returns to that session, every row is a button that adds that exercise and lands on its logging screen, rows already in the session say *In session* and open their logging screen instead, and the form's button becomes *Add to library and session*. A non-numeric `session` is ignored; a session that doesn't exist, or isn't yours, is a 404, and an ended one redirects to its page. Still to add: rename, change muscle group, delete. |
 
-Signed-in pages share a layout with a header showing the user's name (from `GET /verify`) and a *Log out* button.
+Signed-in pages share a layout: a header with the logo (a link home) and an account menu holding *Log out*, and at the bottom three tabs — *Home*, *Sessions*, *Exercises*. While a session is active, a *session in progress · Resume* bar sits above the tabs, except on the home page and inside that session.
 
 The logging screen nests under its session (`/sessions/[id]/exercises/[weId]`) rather than living at `/workoutExercises/[weId]` because the API's PATCH and DELETE for a workout exercise both need the `sessionId`, and because it keeps *back* meaning "back to the session".
 
@@ -64,14 +65,16 @@ Which API calls each page and action makes. Every call goes through `lib/api.ts`
 <!-- prettier-ignore -->
 | Page / action | API calls |
 |---|---|
-| Layout header | `GET /verify` |
+| Layout, active-session bar | `GET /sessions`, searched for the one with `endedAt: null` — a reopened session can be older than the newest |
 | `/sessions` | `GET /sessions` |
-| `/` (home) | `GET /verify` for the welcome line and `GET /sessions?limit=5` for the list, so only five sessions are ever fetched. The `/verify` call is shared with the header — see *One user lookup per request* |
+| `/` (home) | `GET /verify` for the name, `GET /sessions` and `GET /exercises` for the totals and the active session, and `GET /sessions?limit=5` for the list |
 | `/sessions/new` | none |
 | Start session | `POST /sessions` → redirect to `/sessions/[id]` |
 | `/sessions/[id]` | `GET /sessions/:id` |
 | Edit session | `PATCH /sessions/:id` with `sessionType` and `note` — a blank note is sent as `null`, which removes it; the API rejects `""` |
 | Delete session | `DELETE /sessions/:id` → redirect to `/` |
+| End session | `POST /sessions/:id/end` → refresh |
+| Reopen session | `POST /sessions/:id/reopen` → refresh |
 | Add exercise to session | `POST /sessions/:id/workoutExercises` → redirect to the logging screen |
 | Logging screen | `GET /sessions/:id`, which carries every exercise's sets, and `GET /workoutExercises/:weId/previous` for *Last time*, in parallel |
 | Add set | `POST /workoutExercises/:weId/sets` |
@@ -115,6 +118,7 @@ type Session = {
     sessionType: string    // "PUSH" | "PULL" | "LEGS" by convention; the API doesn't enforce it
     note: string | null
     date: string
+    endedAt: string | null // null while active; equal to date when the length is unknown
     userId: number
 }
 
@@ -213,9 +217,11 @@ This is an **optimistic** check — it only looks for the cookie's presence, so 
 |---|---|
 | `400` | An `ApiError` carrying the API's `msg`, shown inline next to the form that caused it |
 | `401` | Sent to `/signout`, which deletes the cookie, then to `/login`. Except with `auth: false`, where it's an `ApiError` like a `400` |
+| `409` | An `ApiError` shown inline like a `400` — the session has ended, or another is active |
 | `404` on a read (`GET`) | Next.js `notFound()` — the page's 404 screen, since the thing the page shows doesn't exist |
 | `404` on a write | An `ApiError` with the API's `msg`, shown inline — e.g. "exercise not found" from the exercise picker is a form error, not a missing page |
 | API unreachable | `lib/api.ts` turns `fetch`'s rejection into an `ApiError` (status `503`, *Can't reach the server…*). In a form that's an inline error like a `400`, and what was typed stays; on a page load it reaches `error.tsx` |
+| Next.js server unreachable from the phone | Not handled in forms yet: the Server Action's own request fails, so `error.tsx` replaces the page and what was typed is lost |
 | `500`, or any other thrown error while a page renders | The nearest `error.tsx`: *Couldn't load this page*, *Try again* and *Go home* — see *Errors keep you in the app* |
 
 **The API is the source of truth for validation.** Forms use native HTML constraints for instant feedback — `required`, `min="1"` and `step="1"` on reps, `min="0"` and `step="any"` on weight — but nothing is re-implemented in JavaScript. Whatever the API rejects comes back as a `400` with a `msg`, and `useActionState` puts that message under the form. A rule only has to be written once.
@@ -267,24 +273,24 @@ function readNumber(form: FormData, field: string): number | undefined {
 
 **Navigation is a link, not a button.** *Start a session* is a `<Link>` styled with `buttonVariants`, not a `<Button>` with a click handler. It looks the same, but it's a real link: Next can prefetch the page behind it, and a long-press opens it in a new tab.
 
-**One user lookup per request.** The app bar and the home page's welcome both need the current user. `getCurrentUser()` in `lib/user.ts` wraps `GET /verify` in React's `cache()`, which shares one result across everything rendered for the same request, so the API is called once however many components ask.
+**One lookup per request.** The active-session bar and the home page's resume card both need the active session. `getActiveSession()` in `lib/active-session.ts` is wrapped in React's `cache()`, which shares one result across everything rendered for the same request, so the lookup runs once however many components ask. `getCurrentUser()` in `lib/user.ts` works the same way for `GET /verify`.
 
 **Form field ids come from `useId()`.** With Cache Components, navigating away from a page keeps it mounted but hidden, so it keeps its state if you come back. After going from `/login` to `/register`, both forms are in the document at once. Hard-coded ids like `id="username"` would then appear twice, and a label's `htmlFor` targets the first match in the document, which can be the hidden form's input. Each form calls `useId()` and prefixes its ids with it, so they never collide.
 
 **Errors keep you in the app.** A dropped connection is the likeliest failure mid-workout, so every layer has a way back:
 
-- `app/(signed-in)/error.tsx` sits inside the signed-in layout, so when a page fails the header stays and the retry screen fills the page.
+- `app/(signed-in)/error.tsx` sits inside the signed-in layout, so when a page fails the header and tabs stay and the retry screen fills the page.
 - `app/error.tsx` catches what that can't: the auth pages and the signed-in layout itself.
 - Both render `components/error-screen.tsx`. Its *Try again* calls the boundary's `retry()`, which in Next 16 re-fetches the page from the server — not `reset()`, which re-renders without fetching and would fail the same way. The button spins while the retry runs.
-- The header's name sits in its own boundary, `user-name-boundary.tsx`, made with `catchError` from `next/error`. Without it, a failed `GET /verify` would throw in the layout, past `(signed-in)/error.tsx`, and blank the whole app. With it, the name is simply missing until the next navigation, and *Log out* still works.
+- `components/active-session-bar.tsx` catches an `ApiError` and renders nothing, so a failed lookup in the layout can't blank the whole app; the page shows its own error.
 - Messages from server errors are hidden in production, so the screen doesn't show `error.message` — it gives the one explanation that's usually right.
 
 **Destructive actions confirm.** Deleting a set swaps the edit dialog's content for a *Delete set N?* step showing the set's reps and weight, with *Keep it* and *Delete*, rather than stacking a second dialog on the first. Deleting a session works the same way from the *Edit session* dialog, and its confirm step says how many exercises and sets go with it, since the API cascades. Removing an exercise from a session confirms the same way, from its own dialog on the logging screen. Deleting an exercise from the library will follow the same pattern.
 
 **Cache Components is on, so session reads stream.** `create-next-app` 16.4 turned on `cacheComponents` and `partialPrefetching` in `next.config.ts`, and the app is written for them. A page renders a static shell — layout, header frame, headings — that appears instantly, and anything that calls the API (which reads the `token` cookie) sits inside a `<Suspense>` boundary with a skeleton fallback and streams in. Reading cookies outside a boundary is a **build error**, not just slower. Two rules follow:
 
-- Never `await` the API at the top level of a layout. That holds the whole segment, `{children}` included, behind the request. Put the read in a small async component inside the layout's boundary instead, as the signed-in header does with the user's name.
-- In a page, keep static headings outside the boundary and the data inside it, so the page has a recognisable shape on a slow connection. A heading that itself needs data — the home page's *Welcome, {name}* — gets its own small boundary. Skeletons match the layout of what they stand in for.
+- Never `await` the API at the top level of a layout. That holds the whole segment, `{children}` included, behind the request. Put the read in a small async component inside the layout's boundary instead, as the signed-in layout does with the active-session bar.
+- In a page, keep static headings outside the boundary and the data inside it, so the page has a recognisable shape on a slow connection. A heading that itself needs data — the home page's player panel — gets its own small boundary. Skeletons match the layout of what they stand in for.
 
 This is the spec's "bad signal mid-workout" premise paying off: on a slow connection you see the page immediately rather than a frozen screen. `next build` reports such routes as **◐ Partial Prerender**.
 
@@ -305,10 +311,9 @@ app/
   register/
     page.tsx
     register-form.tsx
-  (signed-in)/               # route group: shares the header layout, adds nothing to the URL
-    layout.tsx               # header with user name and Log out
+  (signed-in)/               # route group: shares the header and tabs, adds nothing to the URL
+    layout.tsx               # header, active-session bar, bottom tabs
     error.tsx                # retry screen under the header
-    user-name-boundary.tsx   # catchError: a failed name lookup hides the name, nothing else
     page.tsx                 # the home page, served at /
     sessions/
       page.tsx               # every session
@@ -318,11 +323,17 @@ app/
       [id]/
         page.tsx             # one session, every set
         edit-session.tsx     # Client Component: Edit button, type and note, delete
+        end-session.tsx      # Client Component: End session and its confirm
+        reopen-session.tsx   # Client Component: Reopen session
+        confirm-delete-session.tsx # Client Component: shared by edit and end
+        session-summary.tsx  # duration, total weight, exercises, sets
         exercises/
           [weId]/
             page.tsx         # the logging screen
             add-set-form.tsx # Client Component: reps, weight, Add set
             editable-sets.tsx # Client Component: set rows, edit and delete dialog
+            set-fields.tsx   # reps and weight inputs, shared by add and edit
+            exercise-nav.tsx # Previous and Next exercise links
             remove-exercise.tsx # Client Component: Remove from session and its confirm
     exercises/
       page.tsx               # the library; with ?session=, adds to that session
@@ -330,13 +341,22 @@ app/
       add-to-session-list.tsx # Client Component: one form, a submit button per row
   actions/                   # Server Actions, one file per resource
     auth.ts                  # login, register, logout
-    sessions.ts              # createSession, updateSession, deleteSession
+    sessions.ts              # createSession, updateSession, deleteSession, endSession, reopenSession
     workoutExercises.ts      # addExercise, removeExercise
     sets.ts                  # addSet, updateSet, deleteSet
     exercises.ts             # createExercise — to the library, and optionally a session
   signout/route.ts           # deletes the cookie, then redirects to /login
   error.tsx                  # retry screen for the auth pages and the signed-in layout
 components/
+  account-menu.tsx           # Client Component: header menu with Log out
+  active-session-bar.tsx     # finds the active session for the layout
+  active-session-link.tsx    # Client Component: the bar itself, hidden where it isn't needed
+  bottom-nav.tsx             # Client Component: Home, Sessions, Exercises
+  back-link.tsx              # sticky back link
+  start-or-resume.tsx        # home page: Start a session, or the resume card
+  logo.tsx                   # the REzurge wordmark
+  stat.tsx                   # a label and a large number
+  system-panel.tsx           # the glowing card style
   session-list.tsx           # session cards, shared by / and /sessions
   session-type-choice.tsx    # PUSH, PULL, LEGS radios, shared by start and edit
   exercise-group.tsx         # a muscle group's heading and list, shared by both library modes
@@ -347,12 +367,13 @@ lib/
   api.ts                     # server-only API client and ApiError
   types.ts                   # response types above
   user.ts                    # getCurrentUser(), one GET /verify per request
+  active-session.ts          # getActiveSession(), one lookup per request
   session-types.ts           # PUSH, PULL, LEGS
   muscle-groups.ts           # Chest, Back, Shoulders, Arms, Legs, Core
   exercise-groups.ts         # groups and sorts a library by muscle group
-  utils.ts                   # cn(), generated by shadcn
+  utils.ts                   # re-exports cn()
   form-data.ts               # readNumber and readString for Server Actions
-  is-id.ts                   # isId: checks an id from the browser before it goes into an API path
+  is-id.ts                   # isId, isIdParam: check an id before it goes into an API path
   use-submit-guard.ts        # double-tap guard for forms
   format.ts                  # weight and date formatting
 proxy.ts                     # optimistic auth redirects
@@ -405,26 +426,27 @@ npm run dev    # http://localhost:3000
 
 ## Built So Far
 
-- Next.js 16.4.2 app scaffolded, with shadcn/ui initialised
+- Next.js 16.4 app scaffolded, with shadcn/ui initialised
 - `lib/api.ts` — the server-only API client, and `lib/types.ts`
 - `/signout` — the Route Handler a `401` redirects to
 - `/login` — page, form and the `login` / `logout` Server Actions
 - `/register` — page, form and the `register` Server Action; links between the two auth pages
-- Signed-in layout — header with the user's name and *Log out*, streamed
-- `/` — the home page: a welcome line with the user's name, a *Start a session* link to `/sessions/new`, and the five most recent sessions with a *Show all* link, each part streamed behind its own skeleton. The link opens `/sessions/new`
-- `/sessions` — every session, reached from *Show all*
-- `/sessions/[id]` — one session in full, with every exercise and its sets; opened by tapping any session card; *Edit* changes the type and note or deletes the session
+- Signed-in layout — header with an account menu, bottom tabs, and a bar to resume the active session
+- `/` — the home page: a panel with the user's name and totals, a *Start a session* link or a resume card, and the five most recent sessions with a *Show all* link, each part streamed behind its own skeleton
+- `/sessions` — every session
+- `/sessions/[id]` — one session in full, with every exercise and its sets; opened by tapping any session card; *Edit* changes the type and note or deletes the session; *End session* and *Reopen session*, with a summary once ended
 - `lib/format.ts` — `formatWeight` (`7.5 kg`, **BW**) and the date formats
-- `error.tsx` — a retry screen when the API can't be reached, inline errors in forms, and a header that survives a failed name lookup
+- `error.tsx` — a retry screen when the API can't be reached, and inline errors in forms
 - `proxy.ts` — redirects signed-out requests to `/login` before anything renders, and signed-in ones away from the auth pages
-- `lib/user.ts` — `getCurrentUser()`, shared by the header and the welcome line
+- `lib/user.ts` — `getCurrentUser()`, used by the home page
 - `/sessions/new` — choose the type; lands on the new session's page
 - The logging screen, `/sessions/[id]/exercises/[weId]` — log sets one at a time; the fields keep the last set's reps and weight; a Last time card shows the previous session's sets and fills the first set from it; tap a set to edit or delete it; remove the exercise from the session
-- `/exercises` — the exercise library, grouped by muscle group, linked from the bottom of the home page; add exercises to it
-- `/exercises?session=[id]` — add exercises to a session, existing or new, from the session page or with *Next exercise*
+- `/exercises` — the exercise library, grouped by muscle group; add exercises to it
+- `/exercises?session=[id]` — add exercises to a session, existing or new, from the session page or the logging screen
 
 ## Not Yet Built
 
+- Keeping what was typed when the phone loses its connection while submitting a form
 - On the logging screen — swap the exercise
 - On `/exercises` — renaming and deleting exercises
 - Optimistic set logging with `useOptimistic`, so a set appears the instant it's tapped rather than after the round trip

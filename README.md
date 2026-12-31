@@ -1,34 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# REzurge Web
+
+The frontend for REzurge, a gym workout tracker built to be used mid-workout on a phone: start a session, log sets, and see what you lifted last time.
+
+## Tech Stack
+
+- **Next.js 16** (App Router, Cache Components) + **React 19**
+- **TypeScript**
+- **Tailwind CSS v4** + **shadcn/ui**
+
+The browser only talks to the Next.js server, which calls the [REzurge API](https://github.com/Turean/fitness-app-api). The auth token stays in an httpOnly cookie.
 
 ## Getting Started
 
-First, run the development server:
+Start the API first; its README has the steps. Then:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # API_URL, http://localhost:8800 by default
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Serves the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generates route types, then runs `tsc` |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/          # pages, and Server Actions in app/actions/
+components/   # shared components; components/ui/ is shadcn/ui
+lib/          # API client, types, formatting, small helpers
+proxy.ts      # redirects signed-out visitors to /login
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Documentation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pages, API calls, auth, design patterns and build status are in **[SPEC.md](./SPEC.md)**.
