@@ -7,6 +7,7 @@ import { addSet, type AddSetState } from "@/app/actions/sets"
 import { Button } from "@/components/ui/button"
 import { readString } from "@/lib/form-data"
 import { sendAction } from "@/lib/send-action"
+import type { WorkoutSet } from "@/lib/types"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 import { SetFields } from "./set-fields"
@@ -17,10 +18,12 @@ export function AddSetForm({
     workoutExerciseId,
     nextSetNumber,
     startFrom,
+    sets,
 }: {
     workoutExerciseId: number
     nextSetNumber: number
     startFrom?: { reps: number; weight: number }
+    sets: WorkoutSet[]
 }) {
     const [state, formAction, pending] = useActionState<FormState, FormData>(
         async (prev, formData) => {
@@ -48,6 +51,15 @@ export function AddSetForm({
               weight: String(startFrom.weight),
           }
 
+    // "Already saved as …" is out of date once that set is edited or deleted.
+    const { saved } = state
+    const outdated =
+        saved &&
+        !sets.some(
+            (set) =>
+                set.id === saved.id && set.reps === saved.reps && set.weight === saved.weight,
+        )
+
     return (
         <form
             action={formAction}
@@ -58,7 +70,7 @@ export function AddSetForm({
                 defaults={defaults}
             />
 
-            {state.error && (
+            {state.error && !outdated && (
                 <p role="alert" className="text-sm text-destructive">
                     {state.error}
                 </p>

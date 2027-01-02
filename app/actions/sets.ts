@@ -12,6 +12,8 @@ export type AddSetState = {
     error?: string
     lost?: boolean
     values?: { reps: string; weight: string }
+    // The set `error` describes, when it was already saved.
+    saved?: Pick<WorkoutSet, "id" | "reps" | "weight">
 }
 
 // `setNumber` is the number the form showed. The API assigns the real one;
@@ -45,6 +47,7 @@ export async function addSet(
                     : {
                           error: `Set ${saved.setNumber} was already saved as ${saved.reps} × ${formatWeight(saved.weight)}. Tap it below to change it.`,
                           values,
+                          saved: { id: saved.id, reps: saved.reps, weight: saved.weight },
                       }
             }
         }

@@ -81,6 +81,7 @@ async function LogSets({ params }: Pick<Props, "params">) {
                 workoutExerciseId={entry.id}
                 nextSetNumber={(lastSet?.setNumber ?? 0) + 1}
                 startFrom={startFrom && { reps: startFrom.reps, weight: startFrom.weight }}
+                sets={sets}
             />
 
             <section className="mt-8">

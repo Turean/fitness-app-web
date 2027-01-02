@@ -292,7 +292,7 @@ function readNumber(form: FormData, field: string): number | undefined {
 
 **Trying again after a lost request is safe.** When no reply comes back, the work may have been done anyway, and the phone can't tell. Each form sends its previous state with the next try, so the action sees `lost` and checks first:
 
-- *Add set* — if the set number the form showed already exists with the same reps and weight, it counts as saved; with different values, the form says what was saved.
+- *Add set* — if the set number the form showed already exists with the same reps and weight, it counts as saved; with different values, the form says what was saved, until that set is edited or deleted.
 - *Start session* — an active session of the same type is opened.
 - *New exercise*, *Add exercise* — the existing exercise, or its entry in the session, is used.
 - *Create account* — the same details are tried as a login.
