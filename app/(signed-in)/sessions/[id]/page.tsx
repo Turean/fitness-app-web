@@ -5,11 +5,11 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
 import { BackLink } from "@/components/back-link"
+import { LocalDate } from "@/components/local-date"
 import { SetTable } from "@/components/set-table"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
-import { formatLongDate } from "@/lib/format"
 import { isIdParam } from "@/lib/is-id"
 import type { SessionDetail } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -54,7 +54,9 @@ async function Session({ params }: Pick<PageProps<"/sessions/[id]">, "params">) 
                     <h1 className="text-2xl font-semibold">
                         {session.sessionType}
                     </h1>
-                    <p className="mt-1 text-muted-foreground">{formatLongDate(session.date)}</p>
+                    <p className="mt-1 text-muted-foreground">
+                        <LocalDate iso={session.date} style="long" />
+                    </p>
                 </div>
                 <EditSessionButton
                     session={{

@@ -241,6 +241,8 @@ function readNumber(form: FormData, field: string): number | undefined {
 
 **Weights display the way people say them.** `formatWeight` in `lib/format.ts` writes `7.5 kg`, not `7.50`; `60 kg`, not `60.0`; and float noise like `0.30000000000000004` as `0.3 kg`. Bodyweight sets (`weight: 0`) show as **BW** rather than `0 kg`. Dates go through the same file, so every page writes them the same way.
 
+**Dates follow the phone's timezone.** The server runs on UTC and can't know where the user is, so a workout near midnight would show the wrong day. Every date is a `<LocalDate>` (`components/local-date.tsx`), which formats it in the browser. On a first load the server sends the UTC date hidden — the same text the browser starts from, so hydration matches — and the local one replaces it at once.
+
 **Ids come from the API, never from string building.** A link is only ever built from an id the API returned. The API answers `404` to a non-numeric id, and a URL like `/sessions/undefined` — what a missing variable produces — would otherwise reach it.
 
 **An id from the URL is checked before it reaches the API.** A page like `/sessions/[id]` puts its `id` into an API path, and `fetch` resolves `..` in a URL: an id of `..` — even run through `encodeURIComponent`, which leaves dots alone — turns `/sessions/..` into a request for the API's root instead of a session. So the page accepts only digits and calls `notFound()` for anything else, before any request is made.
@@ -365,6 +367,7 @@ components/
   bottom-nav.tsx             # Client Component: Home, Sessions, Exercises
   back-link.tsx              # sticky back link
   start-or-resume.tsx        # home page: Start a session, or the resume card
+  local-date.tsx             # Client Component: a date in the phone's timezone
   logo.tsx                   # the REzurge wordmark
   stat.tsx                   # a label and a large number
   system-panel.tsx           # the glowing card style

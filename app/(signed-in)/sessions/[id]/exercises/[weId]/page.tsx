@@ -5,10 +5,11 @@ import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 
 import { BackLink } from "@/components/back-link"
+import { LocalDate } from "@/components/local-date"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
-import { formatShortDate, formatWeight } from "@/lib/format"
+import { formatWeight } from "@/lib/format"
 import { isIdParam } from "@/lib/is-id"
 import type { PreviousResponse, SessionDetail, WorkoutSet } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -118,7 +119,7 @@ function LastTime({ date, sets }: { date: string; sets: WorkoutSet[] }) {
     return (
         <section className="mb-6 rounded-md border border-reward/40 bg-reward/10 px-4 py-3">
             <h2 className="text-sm font-semibold text-reward">
-                Last time · {formatShortDate(date)}
+                Last time · <LocalDate iso={date} />
             </h2>
             <ol className="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-medium tabular-nums">
                 {sets.map((set) => (

@@ -1,9 +1,9 @@
 import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 
+import { LocalDate } from "@/components/local-date"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
-import { formatShortDate } from "@/lib/format"
 import type { SessionSummary } from "@/lib/types"
 
 export async function SessionList({
@@ -39,7 +39,7 @@ export async function SessionList({
                                 <div className="flex items-baseline justify-between gap-2">
                                     <span className="heading-caps text-lg font-semibold">{session.sessionType}</span>
                                     <span className="text-sm text-muted-foreground">
-                                        {formatShortDate(session.date)}
+                                        <LocalDate iso={session.date} />
                                     </span>
                                 </div>
                                 <p className="mt-1 text-sm text-muted-foreground">

@@ -1,10 +1,10 @@
 import { Play, Plus } from "lucide-react"
 import Link from "next/link"
 
+import { LocalDate } from "@/components/local-date"
 import { SystemPanel } from "@/components/system-panel"
 import { buttonVariants } from "@/components/ui/button"
 import { getActiveSession } from "@/lib/active-session"
-import { formatShortDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 export async function StartOrResume() {
@@ -29,7 +29,7 @@ export async function StartOrResume() {
             <h2 className="text-sm font-semibold text-primary">Session in progress</h2>
             <p className="mt-2 heading-caps text-2xl font-bold">{active.sessionType}</p>
             <p className="text-sm text-muted-foreground">
-                {formatShortDate(active.date)}
+                <LocalDate iso={active.date} />
                 {" · "}
                 {count} {count === 1 ? "exercise" : "exercises"}
             </p>
