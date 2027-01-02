@@ -11,7 +11,9 @@ export function proxy(request: NextRequest) {
     }
 
     if (AUTH_PAGES.includes(pathname)) {
-        return signedIn ? redirectTo("/", request) : NextResponse.next()
+        // A form sent again after a lost reply may already have the cookie.
+        const visiting = request.method !== "POST"
+        return signedIn && visiting ? redirectTo("/", request) : NextResponse.next()
     }
 
     return signedIn ? NextResponse.next() : redirectTo("/login", request)

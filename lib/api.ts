@@ -3,6 +3,8 @@ import "server-only"
 import { cookies } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 
+import { CANT_REACH_SERVER } from "@/lib/messages"
+
 export class ApiError extends Error {
     constructor(
         public status: number,
@@ -52,7 +54,7 @@ export async function api<T>(
             cache: "no-store",
         })
     } catch {
-        throw new ApiError(503, "Can’t reach the server. Check your connection and try again.")
+        throw new ApiError(503, CANT_REACH_SERVER)
     }
 
     // Cookies can't be deleted while a page renders, so a route handler does it.

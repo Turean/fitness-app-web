@@ -5,6 +5,8 @@ import { useActionState } from "react"
 import { createSession, type CreateSessionState } from "@/app/actions/sessions"
 import { SessionTypeChoice } from "@/components/session-type-choice"
 import { Button } from "@/components/ui/button"
+import { readString } from "@/lib/form-data"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 type FormState = CreateSessionState & { attempt?: number }
@@ -14,7 +16,9 @@ export function NewSessionForm() {
     // values just sent keeps the chosen type after an error.
     const [state, formAction, pending] = useActionState<FormState, FormData>(
         async (prev, formData) => {
-            const result = await createSession(prev, formData)
+            const result = await sendAction(() => createSession(prev, formData), {
+                sessionType: readString(formData, "sessionType"),
+            })
             return { ...result, attempt: (prev.attempt ?? 0) + 1 }
         },
         {},

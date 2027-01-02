@@ -5,6 +5,8 @@ import { useActionState, useEffect, useState } from "react"
 
 import { addSet, type AddSetState } from "@/app/actions/sets"
 import { Button } from "@/components/ui/button"
+import { readString } from "@/lib/form-data"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 import { SetFields } from "./set-fields"
@@ -22,7 +24,13 @@ export function AddSetForm({
 }) {
     const [state, formAction, pending] = useActionState<FormState, FormData>(
         async (prev, formData) => {
-            const result = await addSet(workoutExerciseId, prev, formData)
+            const result = await sendAction(
+                () => addSet(workoutExerciseId, nextSetNumber, prev, formData),
+                {
+                    reps: readString(formData, "reps"),
+                    weight: readString(formData, "weight"),
+                },
+            )
 
             const completed = result.error ? undefined : nextSetNumber
             return { ...result, attempt: (prev.attempt ?? 0) + 1, completed }

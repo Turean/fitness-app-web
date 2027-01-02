@@ -12,6 +12,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 export function RemoveExerciseButton({
@@ -68,7 +69,7 @@ function ConfirmRemove({
 }) {
     // Success redirects to the session, so only an error comes back.
     const [state, action, pending] = useActionState(
-        () => removeExercise(sessionId, workoutExerciseId),
+        () => sendAction(() => removeExercise(sessionId, workoutExerciseId)),
         {},
     )
     const guard = useSubmitGuard(pending)

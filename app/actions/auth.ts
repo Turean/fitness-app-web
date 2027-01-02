@@ -6,17 +6,21 @@ import { redirect } from "next/navigation"
 import { api, ApiError } from "@/lib/api"
 import type { AuthResponse } from "@/lib/types"
 
+// `password` is only set by the form, when a request is lost.
 export type LoginState = {
     error?: string
-    username?: string
+    lost?: boolean
+    values?: { username: string; password?: string }
 }
 
 export type RegisterState = {
     error?: string
+    lost?: boolean
     values?: {
         name: string
         username: string
         email: string
+        password?: string
     }
 }
 
@@ -36,14 +40,10 @@ export async function login(
     let result: AuthResponse
 
     try {
-        result = await api<AuthResponse>("/login", {
-            method: "POST",
-            body: { username, password },
-            auth: false,
-        })
+        result = await requestLogin(username, password)
     } catch (e) {
         if (e instanceof ApiError) {
-            return { error: e.message, username }
+            return { error: e.message, values: { username } }
         }
         throw e
     }
@@ -53,7 +53,7 @@ export async function login(
 }
 
 export async function register(
-    _prev: RegisterState,
+    prev: RegisterState,
     formData: FormData,
 ): Promise<RegisterState> {
     const name = formData.get("name")
@@ -80,10 +80,17 @@ export async function register(
             auth: false,
         })
     } catch (e) {
-        if (e instanceof ApiError) {
+        if (!(e instanceof ApiError)) {
+            throw e
+        }
+
+        // The lost try may have created the account; then these details sign in.
+        const existing = prev.lost ? await tryLogin(username, password) : null
+
+        if (!existing) {
             return { error: e.message, values }
         }
-        throw e
+        result = existing
     }
 
     await startSession(result.token)
@@ -94,6 +101,25 @@ export async function logout() {
     const cookieStore = await cookies()
     cookieStore.delete("token")
     redirect("/login")
+}
+
+function requestLogin(username: string, password: string) {
+    return api<AuthResponse>("/login", {
+        method: "POST",
+        body: { username, password },
+        auth: false,
+    })
+}
+
+async function tryLogin(username: string, password: string) {
+    try {
+        return await requestLogin(username, password)
+    } catch (e) {
+        if (e instanceof ApiError) {
+            return null
+        }
+        throw e
+    }
 }
 
 async function startSession(token: string) {

@@ -5,6 +5,7 @@ import { useActionState } from "react"
 import { deleteSession } from "@/app/actions/sessions"
 import { Button } from "@/components/ui/button"
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 export function ConfirmDeleteSession({
@@ -19,7 +20,10 @@ export function ConfirmDeleteSession({
     onCancel: () => void
 }) {
     // Success redirects, so only an error comes back.
-    const [state, action, pending] = useActionState(() => deleteSession(sessionId), {})
+    const [state, action, pending] = useActionState(
+        () => sendAction(() => deleteSession(sessionId)),
+        {},
+    )
     const guard = useSubmitGuard(pending)
 
     return (

@@ -4,10 +4,14 @@ import { useActionState } from "react"
 
 import { reopenSession } from "@/app/actions/sessions"
 import { Button } from "@/components/ui/button"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 export function ReopenSessionButton({ sessionId }: { sessionId: number }) {
-    const [state, action, pending] = useActionState(() => reopenSession(sessionId), {})
+    const [state, action, pending] = useActionState(
+        () => sendAction(() => reopenSession(sessionId)),
+        {},
+    )
     const guard = useSubmitGuard(pending)
 
     return (

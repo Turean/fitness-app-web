@@ -4,9 +4,10 @@ import { Check, Plus } from "lucide-react"
 import Link from "next/link"
 import { type FormEvent, useActionState, useState } from "react"
 
-import { addExercise } from "@/app/actions/workoutExercises"
+import { addExercise, type AddExerciseState } from "@/app/actions/workoutExercises"
 import { ExerciseGroup } from "@/components/exercise-group"
 import type { ExerciseGroups } from "@/lib/exercise-groups"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 const rowClass = "flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left"
@@ -22,8 +23,8 @@ export function AddToSessionList({
     groups: ExerciseGroups
     inSession: Record<number, number>
 }) {
-    const [state, formAction, pending] = useActionState(
-        addExercise.bind(null, sessionId),
+    const [state, formAction, pending] = useActionState<AddExerciseState, FormData>(
+        (prev, formData) => sendAction(() => addExercise(sessionId, prev, formData)),
         {},
     )
     const guard = useSubmitGuard(pending)
@@ -40,7 +41,10 @@ export function AddToSessionList({
     return (
         <form action={formAction} onSubmit={onSubmit} className="flex flex-col gap-6">
             {state.error && (
-                <p role="alert" className="text-sm text-destructive">
+                <p
+                    role="alert"
+                    className="sticky top-12 z-10 -mx-4 border-b bg-background px-4 py-3 text-sm text-destructive"
+                >
                     {state.error}
                 </p>
             )}

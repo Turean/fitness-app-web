@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 import { ConfirmDeleteSession } from "./confirm-delete-session"
@@ -68,7 +69,7 @@ function ConfirmEnd({
 }: Props & { onClose: () => void }) {
     const [state, action, pending] = useActionState(
         async (): Promise<{ error?: string }> => {
-            const result = await endSession(sessionId)
+            const result = await sendAction(() => endSession(sessionId))
             if (result.done) {
                 onClose()
             }

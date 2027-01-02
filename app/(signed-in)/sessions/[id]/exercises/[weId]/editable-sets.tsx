@@ -17,7 +17,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
+import { readString } from "@/lib/form-data"
 import { formatWeight } from "@/lib/format"
+import { sendAction } from "@/lib/send-action"
 import type { WorkoutSet } from "@/lib/types"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
@@ -101,7 +103,13 @@ function EditSet({
 
     const [editState, editAction, editPending] = useActionState<EditFormState, FormData>(
         async (prev, formData) => {
-            const result = await updateSet(workoutExerciseId, set.id, prev, formData)
+            const result = await sendAction(
+                () => updateSet(workoutExerciseId, set.id, prev, formData),
+                {
+                    reps: readString(formData, "reps"),
+                    weight: readString(formData, "weight"),
+                },
+            )
             if (result.done) {
                 onDone()
             }
@@ -111,7 +119,7 @@ function EditSet({
     )
     const [deleteState, deleteAction, deletePending] = useActionState<DeleteSetState>(
         async () => {
-            const result = await deleteSet(workoutExerciseId, set.id)
+            const result = await sendAction(() => deleteSet(workoutExerciseId, set.id))
             if (result.done) {
                 onDone()
             }

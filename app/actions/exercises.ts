@@ -7,10 +7,12 @@ import { api, ApiError } from "@/lib/api"
 import { readString } from "@/lib/form-data"
 import { isId } from "@/lib/is-id"
 import { isMuscleGroup } from "@/lib/muscle-groups"
+import { findEntry } from "@/lib/session-entry"
 import type { Exercise, WorkoutExercise } from "@/lib/types"
 
 export type CreateExerciseState = {
     error?: string
+    lost?: boolean
     created?: string
     values?: { name: string; muscleGroup: string }
 }
@@ -19,7 +21,7 @@ export type CreateExerciseState = {
 // user lands on its logging screen; without one it only joins the library.
 export async function createExercise(
     sessionId: number | null,
-    _prev: CreateExerciseState,
+    prev: CreateExerciseState,
     formData: FormData,
 ): Promise<CreateExerciseState> {
     const values = {
@@ -46,10 +48,16 @@ export async function createExercise(
             body: values,
         })
     } catch (e) {
-        if (e instanceof ApiError) {
+        if (!(e instanceof ApiError)) {
+            throw e
+        }
+
+        const saved = prev.lost ? await findExercise(values) : undefined
+
+        if (!saved) {
             return fail(e.message)
         }
-        throw e
+        exercise = saved
     }
 
     if (sessionId === null) {
@@ -60,10 +68,14 @@ export async function createExercise(
     let workoutExercise: WorkoutExercise
 
     try {
-        workoutExercise = await api<WorkoutExercise>(
-            `/sessions/${sessionId}/workoutExercises`,
-            { method: "POST", body: { exerciseId: exercise.id } },
-        )
+        const saved = prev.lost ? await findEntry(sessionId, exercise.id) : undefined
+
+        workoutExercise =
+            saved ??
+            (await api<WorkoutExercise>(`/sessions/${sessionId}/workoutExercises`, {
+                method: "POST",
+                body: { exerciseId: exercise.id },
+            }))
     } catch (e) {
         if (e instanceof ApiError) {
             refresh()
@@ -73,4 +85,12 @@ export async function createExercise(
     }
 
     redirect(`/sessions/${sessionId}/exercises/${workoutExercise.id}`)
+}
+
+// The exercise a lost try may have created. Names are stored in uppercase.
+async function findExercise({ name, muscleGroup }: { name: string; muscleGroup: string }) {
+    const exercises = await api<Exercise[]>("/exercises")
+    return exercises.find(
+        (exercise) => exercise.name === name.toUpperCase() && exercise.muscleGroup === muscleGroup,
+    )
 }

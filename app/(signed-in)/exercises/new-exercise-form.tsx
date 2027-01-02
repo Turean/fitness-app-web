@@ -7,7 +7,9 @@ import { createExercise, type CreateExerciseState } from "@/app/actions/exercise
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { readString } from "@/lib/form-data"
 import { MUSCLE_GROUPS } from "@/lib/muscle-groups"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 type FormState = CreateExerciseState & { attempt?: number }
@@ -22,7 +24,10 @@ export function NewExerciseForm({
     const [open, setOpen] = useState(startOpen)
     const [state, formAction, pending] = useActionState<FormState, FormData>(
         async (prev, formData) => {
-            const result = await createExercise(sessionId, prev, formData)
+            const result = await sendAction(() => createExercise(sessionId, prev, formData), {
+                name: readString(formData, "name"),
+                muscleGroup: readString(formData, "muscleGroup"),
+            })
             return { ...result, attempt: (prev.attempt ?? 0) + 1 }
         },
         {},

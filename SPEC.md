@@ -190,7 +190,7 @@ Error bodies are `{ msg: string }`. They aren't a type in `lib/types.ts`: `lib/a
 | `path` | `/` | Every page needs it |
 | `maxAge` | 30 days | Matches the token's own 30-day expiry |
 
-**Checking it.** `proxy.ts` (Next.js 16's replacement for `middleware.ts`) redirects to `/login` when a protected path is requested with no `token` cookie, and away from `/login` and `/register` to the home page `/` when one exists. Every path is protected unless it's one of those two auth pages — protected by default, so a page added later can't be left open by forgetting to list it. `/signout` always passes through untouched, since it has to run whether or not a cookie is present. Its matcher excludes `_next/static`, `_next/image` and `favicon.ico`, or the redirect would block CSS and JS from loading on the login page.
+**Checking it.** `proxy.ts` (Next.js 16's replacement for `middleware.ts`) redirects to `/login` when a protected path is requested with no `token` cookie, and away from `/login` and `/register` to the home page `/` when one exists. That second redirect skips `POST`s: a login or registration whose reply was lost may already have set the cookie, and its retry has to reach the action. Every path is protected unless it's one of those two auth pages — protected by default, so a page added later can't be left open by forgetting to list it. `/signout` always passes through untouched, since it has to run whether or not a cookie is present. Its matcher excludes `_next/static`, `_next/image` and `favicon.ico`, or the redirect would block CSS and JS from loading on the login page.
 
 This is an **optimistic** check — it only looks for the cookie's presence, so it's for routing, not security. In particular it doesn't protect Server Actions: those are POSTs to whatever page they're used on, and Next.js's own docs warn against relying on Proxy to guard them. What actually protects every read and write is that `lib/api.ts` sends the cookie's token and the API verifies it. A request with no valid token gets nothing from the API, whichever path it arrived by.
 
@@ -222,7 +222,7 @@ This is an **optimistic** check — it only looks for the cookie's presence, so 
 | `404` on a read (`GET`) | Next.js `notFound()` — the page's 404 screen, since the thing the page shows doesn't exist |
 | `404` on a write | An `ApiError` with the API's `msg`, shown inline — e.g. "exercise not found" from the exercise picker is a form error, not a missing page |
 | API unreachable | `lib/api.ts` turns `fetch`'s rejection into an `ApiError` (status `503`, *Can't reach the server…*). In a form that's an inline error like a `400`, and what was typed stays; on a page load it reaches `error.tsx` |
-| Next.js server unreachable from the phone | Not handled in forms yet: the Server Action's own request fails, so `error.tsx` replaces the page and what was typed is lost |
+| Next.js server unreachable from the phone | In a form, the same inline error, and what was typed stays — see *A lost request stays in the form*. On a page load, `error.tsx` |
 | `500`, or any other thrown error while a page renders | The nearest `error.tsx`: *Couldn't load this page*, *Try again* and *Go home* — see *Errors keep you in the app* |
 
 **The API is the source of truth for validation.** Forms use native HTML constraints for instant feedback — `required`, `min="1"` and `step="1"` on reps, `min="0"` and `step="any"` on weight — but nothing is re-implemented in JavaScript. Whatever the API rejects comes back as a `400` with a `msg`, and `useActionState` puts that message under the form. A rule only has to be written once.
@@ -285,6 +285,16 @@ function readNumber(form: FormData, field: string): number | undefined {
 - Both render `components/error-screen.tsx`. Its *Try again* calls the boundary's `retry()`, which in Next 16 re-fetches the page from the server — not `reset()`, which re-renders without fetching and would fail the same way. The button spins while the retry runs.
 - `components/active-session-bar.tsx` catches an `ApiError` and renders nothing, so a failed lookup in the layout can't blank the whole app; the page shows its own error.
 - Messages from server errors are hidden in production, so the screen doesn't show `error.message` — it gives the one explanation that's usually right.
+
+**A lost request stays in the form.** A Server Action is itself a request from the phone, and no `try/catch` inside it can catch that request failing. So every form calls its action through `sendAction` in `lib/send-action.ts`, which turns a failed request into an inline error, hands back what was typed, and marks the state `lost`. Redirects and errors thrown on the server pass through it untouched.
+
+**Trying again after a lost request is safe.** When no reply comes back, the work may have been done anyway, and the phone can't tell. Each form sends its previous state with the next try, so the action sees `lost` and checks first:
+
+- *Add set* — if the set number the form showed already exists with the same reps and weight, it counts as saved; with different values, the form says what was saved.
+- *Start session* — an active session of the same type is opened.
+- *New exercise*, *Add exercise* — the existing exercise, or its entry in the session, is used.
+- *Create account* — the same details are tried as a login.
+- Deletes treat "not found" as done, with or without `lost`. Edits, *End* and *Reopen* can simply run twice.
 
 **Destructive actions confirm.** Deleting a set swaps the edit dialog's content for a *Delete set N?* step showing the set's reps and weight, with *Keep it* and *Delete*, rather than stacking a second dialog on the first. Deleting a session works the same way from the *Edit session* dialog, and its confirm step says how many exercises and sets go with it, since the API cascades. Removing an exercise from a session confirms the same way, from its own dialog on the logging screen. Deleting an exercise from the library will follow the same pattern.
 
@@ -376,6 +386,9 @@ lib/
   form-data.ts               # readNumber and readString for Server Actions
   is-id.ts                   # isId, isIdParam: check an id before it goes into an API path
   use-submit-guard.ts        # double-tap guard for forms
+  send-action.ts             # calls an action from a form, surviving a lost request
+  session-entry.ts           # findEntry(): an exercise's entry in a session
+  messages.ts                # error text shared by server and browser
   format.ts                  # weight and date formatting
 proxy.ts                     # optimistic auth redirects
 ```
@@ -447,7 +460,6 @@ npm run dev    # http://localhost:3000
 
 ## Not Yet Built
 
-- Keeping what was typed when the phone loses its connection while submitting a form
 - On the logging screen — swap the exercise
 - On `/exercises` — renaming and deleting exercises
 - Optimistic set logging with `useOptimistic`, so a set appears the instant it's tapped rather than after the round trip

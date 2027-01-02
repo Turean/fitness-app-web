@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { readString } from "@/lib/form-data"
+import { sendAction } from "@/lib/send-action"
 import { useSubmitGuard } from "@/lib/use-submit-guard"
 
 import { ConfirmDeleteSession } from "./confirm-delete-session"
@@ -59,7 +61,13 @@ function EditSession({ session, onDone }: { session: SessionInfo; onDone: () => 
 
     const [editState, editAction, editPending] = useActionState<FormState, FormData>(
         async (prev, formData) => {
-            const result = await updateSession(session.id, prev, formData)
+            const result = await sendAction(
+                () => updateSession(session.id, prev, formData),
+                {
+                    sessionType: readString(formData, "sessionType"),
+                    note: readString(formData, "note"),
+                },
+            )
             if (result.done) {
                 onDone()
             }

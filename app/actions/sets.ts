@@ -4,17 +4,22 @@ import { refresh } from "next/cache"
 
 import { api, ApiError } from "@/lib/api"
 import { readNumber, readString } from "@/lib/form-data"
+import { formatWeight } from "@/lib/format"
 import { isId } from "@/lib/is-id"
 import type { WorkoutSet } from "@/lib/types"
 
 export type AddSetState = {
     error?: string
+    lost?: boolean
     values?: { reps: string; weight: string }
 }
 
+// `setNumber` is the number the form showed. The API assigns the real one;
+// after a lost request it tells whether that set was saved after all.
 export async function addSet(
     workoutExerciseId: number,
-    _prev: AddSetState,
+    setNumber: number,
+    prev: AddSetState,
     formData: FormData,
 ): Promise<AddSetState> {
     const reps = readNumber(formData, "reps")
@@ -29,6 +34,21 @@ export async function addSet(
     }
 
     try {
+        if (prev.lost) {
+            const sets = await api<WorkoutSet[]>(`/workoutExercises/${workoutExerciseId}/sets`)
+            const saved = sets.find((set) => set.setNumber === setNumber)
+
+            if (saved) {
+                refresh()
+                return saved.reps === reps && saved.weight === weight
+                    ? {}
+                    : {
+                          error: `Set ${saved.setNumber} was already saved as ${saved.reps} × ${formatWeight(saved.weight)}. Tap it below to change it.`,
+                          values,
+                      }
+            }
+        }
+
         await api<WorkoutSet>(`/workoutExercises/${workoutExerciseId}/sets`, {
             method: "POST",
             body: { reps, weight },
@@ -94,10 +114,13 @@ export async function deleteSet(
             method: "DELETE",
         })
     } catch (e) {
-        if (e instanceof ApiError) {
+        if (!(e instanceof ApiError)) {
+            throw e
+        }
+        // Already gone, e.g. deleted by a try whose reply was lost.
+        if (e.status !== 404) {
             return { error: e.message }
         }
-        throw e
     }
 
     refresh()

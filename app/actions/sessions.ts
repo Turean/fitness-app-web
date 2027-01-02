@@ -3,6 +3,7 @@
 import { refresh } from "next/cache"
 import { redirect } from "next/navigation"
 
+import { getActiveSession } from "@/lib/active-session"
 import { api, ApiError } from "@/lib/api"
 import { readString } from "@/lib/form-data"
 import { isId } from "@/lib/is-id"
@@ -11,11 +12,12 @@ import type { Session } from "@/lib/types"
 
 export type CreateSessionState = {
     error?: string
+    lost?: boolean
     values?: { sessionType: string }
 }
 
 export async function createSession(
-    _prev: CreateSessionState,
+    prev: CreateSessionState,
     formData: FormData,
 ): Promise<CreateSessionState> {
     const values = { sessionType: readString(formData, "sessionType") }
@@ -32,10 +34,17 @@ export async function createSession(
             body: { sessionType: values.sessionType },
         })
     } catch (e) {
-        if (e instanceof ApiError) {
+        if (!(e instanceof ApiError)) {
+            throw e
+        }
+
+        // The lost try may have started it.
+        const active = prev.lost && e.status === 409 ? await getActiveSession() : null
+
+        if (active?.sessionType !== values.sessionType) {
             return { error: e.message, values }
         }
-        throw e
+        session = active
     }
 
     refresh()
@@ -44,6 +53,7 @@ export async function createSession(
 
 export type EditSessionState = {
     error?: string
+    lost?: boolean
     done?: boolean
     values?: { sessionType: string; note: string }
 }
@@ -93,10 +103,13 @@ export async function deleteSession(sessionId: number): Promise<{ error?: string
     try {
         await api<Session>(`/sessions/${sessionId}`, { method: "DELETE" })
     } catch (e) {
-        if (e instanceof ApiError) {
+        if (!(e instanceof ApiError)) {
+            throw e
+        }
+        // Already gone, e.g. deleted by a try whose reply was lost.
+        if (e.status !== 404) {
             return { error: e.message }
         }
-        throw e
     }
 
     refresh()
